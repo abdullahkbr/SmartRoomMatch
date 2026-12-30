@@ -1,6 +1,6 @@
 // config.js — single source of truth for API URL
 // Change this one line if the backend port ever changes.
-export const API_BASE = "http://127.0.0.1:8000";
+export const API_BASE = "https://abd1231231-roomfit-backend.hf.space";
 
 export const ROUTES = {
   products:         `${API_BASE}/api/products`,
