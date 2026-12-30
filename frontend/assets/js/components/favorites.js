@@ -115,3 +115,48 @@ export const favorites = {
     return r;
   },
 };
+
+
+/**
+ * Make every heart button under `root` show the current state. Buttons carry
+ * data-fav-id (and data-fav-name for the accessible label).
+ */
+export function syncFavoriteButtons(root = document) {
+  const saved = new Set(load());
+  root.querySelectorAll("[data-fav-id]").forEach((btn) => {
+    const on = saved.has(Number(btn.dataset.favId));
+    const name = btn.dataset.favName || "this product";
+    btn.classList.toggle("is-fav", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? `Remove ${name} from favorites` : `Add ${name} to favorites`);
+    btn.title = on ? "Remove from favorites" : "Add to favorites";
+    const text = btn.querySelector("[data-fav-text]");
+    if (text) text.textContent = on ? "Saved to favorites" : "Save to favorites";
+  });
+}
+
+let wired = false;
+/**
+ * One document-level listener for every heart on any page (cards drawn later
+ * included) and one for keeping all hearts in step. Safe to call repeatedly.
+ */
+export function initFavoriteButtons(onMessage = () => {}) {
+  if (wired) {
+    syncFavoriteButtons();
+    return;
+  }
+  wired = true;
+  document.addEventListener("click", (event) => {
+    const btn = event.target.closest?.("[data-fav-id]");
+    if (!btn) return;
+    // A heart on a card must not follow the card's link.
+    event.preventDefault();
+    event.stopPropagation();
+    const r = favorites.toggle(btn.dataset.favId);
+    if (!r.saved) onMessage("Could not save favorites (browser storage is blocked).", "error");
+    else if (r.full) onMessage("Your favorites list is full. Remove one to add another.", "error");
+    else onMessage(r.favorite ? "Added to favorites" : "Removed from favorites", "ok");
+  }, true);
+  document.addEventListener("favorites:changed", () => syncFavoriteButtons());
+  syncFavoriteButtons();
+}
