@@ -1,23 +1,41 @@
-# Builds the folder that is pushed to a Hugging Face Docker Space.
-# Run from anywhere:  powershell -ExecutionPolicy Bypass -File deploy\huggingface\prepare_space.ps1
+# Builds the folder that is pushed to a Hugging Face Space.
+#   Free CPU Space (Gradio SDK, default):  powershell -ExecutionPolicy Bypass -File deploy\huggingface\prepare_space.ps1
+#   Docker Space (paid on some accounts):  ... prepare_space.ps1 -Mode docker
 # Output: a folder called roomfit-space next to the repository. Nothing in the repository is changed.
+param(
+    [ValidateSet("gradio", "docker")]
+    [string]$Mode = "gradio"
+)
 $ErrorActionPreference = "Stop"
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $out  = Join-Path (Split-Path $repo -Parent) "roomfit-space"
 
 if (Test-Path $out) {
-    Write-Host "Removing the old build folder: $out"
-    Remove-Item $out -Recurse -Force
+    Write-Host "Clearing the old build folder: $out"
+    Get-ChildItem $out -Force | Remove-Item -Recurse -Force
+} else {
+    New-Item -ItemType Directory -Path $out | Out-Null
 }
-New-Item -ItemType Directory -Path $out | Out-Null
-
-Copy-Item (Join-Path $PSScriptRoot "Dockerfile") $out
-Copy-Item (Join-Path $PSScriptRoot "SPACE_README.md") (Join-Path $out "README.md")
 
 function Copy-Tree($from, $to, $excludeDirs, $excludeFiles) {
     robocopy $from $to /E /NFL /NDL /NJH /NJS /NP /XD $excludeDirs /XF $excludeFiles | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE) for $from" }
+}
+
+if ($Mode -eq "docker") {
+    Copy-Item (Join-Path $PSScriptRoot "Dockerfile") $out
+    Copy-Item (Join-Path $PSScriptRoot "SPACE_README.md") (Join-Path $out "README.md")
+} else {
+    Copy-Item (Join-Path $PSScriptRoot "space_app.py") $out
+    Copy-Item (Join-Path $PSScriptRoot "packages.txt") $out
+    Copy-Item (Join-Path $PSScriptRoot "SPACE_README_GRADIO.md") (Join-Path $out "README.md")
+    # requirements.txt for the Space: CPU-only torch first, then the backend's packages
+    # minus the ones only used for tests and thumbnail rendering.
+    $lines = @("--extra-index-url https://download.pytorch.org/whl/cpu", "torch", "torchvision")
+    $lines += Get-Content (Join-Path $repo "backend\requirements.txt") |
+        Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' -and $_ -notmatch '^(playwright|pytest|rembg)' }
+    Set-Content -Path (Join-Path $out "requirements.txt") -Value $lines -Encoding ascii
 }
 
 # Backend: code, manifests, CLIP cache and YOLO weights. Not included: venv, .env, tests,
@@ -33,7 +51,7 @@ Copy-Tree (Join-Path $repo "frontend\assets") (Join-Path $out "frontend\assets")
     @("*.glb", "*.gltf", "*.bin")
 
 $bytes = (Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum
-"{0:N0} files, {1:N0} MB in {2}" -f (Get-ChildItem $out -Recurse -File).Count, ($bytes / 1MB), $out
+"{0} mode: {1:N0} files, {2:N0} MB in {3}" -f $Mode, (Get-ChildItem $out -Recurse -File).Count, ($bytes / 1MB), $out
 
 $envFile = Join-Path $out "backend\.env"
 if (Test-Path $envFile) { throw ".env ended up in the Space folder, stop." }

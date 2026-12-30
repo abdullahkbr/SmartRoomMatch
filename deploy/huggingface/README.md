@@ -1,10 +1,15 @@
 # Deploy the RoomFit backend free: Hugging Face Space + Neon database
 
-The backend runs in a **Hugging Face Docker Space** (free CPU, about 16 GB RAM, no card needed) and keeps its data in a
-**Neon** PostgreSQL database (free, no card needed). The website stays on Netlify.
+The backend runs in a **Hugging Face Space on the free CPU tier** and keeps its data in a **Neon** PostgreSQL database
+(free, no card needed). The website stays on Netlify.
 
-> The Dockerfile has not been built on this machine (no Docker installed). The first build on Hugging Face is its first
-> test. If the build log shows an error, fix that line and push again.
+Docker Spaces are paid on some accounts, so the default here is a **Gradio SDK Space**: Hugging Face runs
+`space_app.py`, which starts the FastAPI backend on port 7860. The Space does not use Gradio itself. (If your account
+has Docker Spaces, run `prepare_space.ps1 -Mode docker` instead and choose the Docker SDK.)
+
+> This has not been run on Hugging Face yet. The package list was checked with `pip install --dry-run` (no conflicts),
+> but the first build on Hugging Face is the real test. If the build log shows an error, send the last lines of it.
+> Choose hardware **CPU basic (free)** when creating the Space, not ZeroGPU.
 
 ## Limits of the free plan
 
@@ -41,13 +46,13 @@ The backend runs in a **Hugging Face Docker Space** (free CPU, about 16 GB RAM, 
 powershell -ExecutionPolicy Bypass -File "D:\Desktop\100%\smartroomfit\deploy\huggingface\prepare_space.ps1"
 ```
 
-This creates `D:\Desktop\100%\roomfit-space` (about 56 MB). It contains the Dockerfile, the Space README, `backend/`
-(without `.env`, tests, uploads and backups) and the website's images and thumbnails. It never includes `.env` or
-`.glb` models.
+This creates `D:\Desktop\100%\roomfit-space` (about 56 MB). It contains `space_app.py`, `requirements.txt`,
+`packages.txt`, the Space README, `backend/` (without `.env`, tests, uploads and backups) and the website's images and
+thumbnails. It never includes `.env` or `.glb` models. The script is safe to run again; it clears the folder first.
 
 ## 3. Create the Space
 
-1. Sign up at <https://huggingface.co>. Create a **New Space**: any name (for example `roomfit-backend`), SDK **Docker**,
+1. Sign up at <https://huggingface.co>. Create a **New Space**: any name (for example `roomfit-backend`), SDK **Gradio** (template **Blank**),
    hardware **CPU basic (free)**, visibility **Public** or Private.
 2. Create an access token with **write** permission (Settings, Access Tokens). Use it as the password when git asks.
 3. Push the folder:

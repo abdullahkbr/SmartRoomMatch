@@ -23,7 +23,7 @@ RUN pip install --no-cache-dir torch torchvision --index-url https://download.py
 
 # Everything else from requirements.txt, minus packages only used for tests and thumbnail rendering.
 COPY --chown=user backend/requirements.txt /tmp/requirements.txt
-RUN grep -viE '^(playwright|pytest)' /tmp/requirements.txt > /tmp/requirements.run.txt \
+RUN grep -viE '^(playwright|pytest|rembg)' /tmp/requirements.txt > /tmp/requirements.run.txt \
  && pip install --no-cache-dir -r /tmp/requirements.run.txt
 
 # Download the two pretrained models at build time so a cold start does not have to.
