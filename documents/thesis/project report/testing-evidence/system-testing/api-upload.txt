@@ -1,0 +1,6 @@
+Executed: 12 December 2026
+Endpoint: POST http://127.0.0.1:8000/api/upload
+Input: frontend\assets\hero\room-before.jpg
+Outcome: The curl request exceeded the configured 300-second limit and was terminated (curl exit code 28).
+HTTP status: Not available.
+No claim of successful end-to-end scan is included because the response was not obtained.

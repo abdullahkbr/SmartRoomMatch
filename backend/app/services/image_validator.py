@@ -1,7 +1,4 @@
-"""
-Image validation — format, size, and integrity checks.
-Reused from the full FYP scaffold. No changes needed for 30% scope.
-"""
+"""Image validation — format, size, and integrity checks."""
 
 import io
 import logging
@@ -13,14 +10,9 @@ from app.core.exceptions import FileTooLargeError, ImageQualityError, Unsupporte
 
 logger = logging.getLogger(__name__)
 
-MIN_DIMENSION_PX = 200
-
 
 class ImageValidator:
-    """
-    Single responsibility: decide pass/fail for an uploaded image.
-    Raises typed exceptions — never touches filesystem or database.
-    """
+    """Single responsibility: decide pass/fail for an uploaded image."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -62,10 +54,15 @@ class ImageValidator:
                 img.verify()
             with Image.open(io.BytesIO(raw_bytes)) as img:
                 w, h = img.size
-                if w < MIN_DIMENSION_PX or h < MIN_DIMENSION_PX:
+                if w < 1 or h < 1:
                     raise ImageQualityError(
-                        "Image resolution too low for reliable processing.",
-                        details={"width": w, "height": h, "minimum": MIN_DIMENSION_PX},
+                        "Could not read this image. Please try another photo.",
+                        details={"width": w, "height": h},
                     )
+                logger.info("Upload image OK — %sx%s (%d bytes)", w, h, len(raw_bytes))
+        except ImageQualityError:
+            raise
         except UnidentifiedImageError as exc:
             raise ImageQualityError("File is not a valid image.", details={"reason": str(exc)})
+        except Exception as exc:
+            raise ImageQualityError("Could not read this image.", details={"reason": str(exc)})

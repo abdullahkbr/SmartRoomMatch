@@ -1,0 +1,8 @@
+flowchart LR
+  Customer -->|photo, choices, checkout| System[RoomFit System]
+  System -->|recommendations, order status| Customer
+  System -.->|scene requests| AI[Hugging Face, Groq, Gemini]
+  AI -.->|scene results| System
+  System -.->|payment request| Safepay[Safepay]
+  Safepay -.->|payment result| System
+  System <--> DB[(PostgreSQL and File Storage)]

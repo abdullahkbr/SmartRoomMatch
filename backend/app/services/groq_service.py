@@ -1,16 +1,4 @@
-"""
-Groq Service — Furniture Placement Advisor (Full Potential Mode)
-────────────────────────────────────────────────────────────────
-Role in ensemble: PLACEMENT & RECOMMENDATION SPECIALIST
-  • Uses Llama 4 Scout Vision (17B) — excellent spatial reasoning
-  • Analyzes FREE floor zones detected by OpenCV
-  • Provides actionable furniture placement plan
-  • Recommends specific furniture items from a store catalog perspective
-  • Considers flow, natural light, accessibility
-
-Llama 4 Scout is used for vision analysis.
-Llama 3.3 70B Versatile is used for text synthesis (no vision needed).
-"""
+"""Groq Service — Furniture Placement Advisor"""
 
 import base64
 import json
@@ -24,10 +12,7 @@ logger = logging.getLogger(__name__)
 
 _VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
 
-# Step 2 of the sequential scene pipeline (see scene_pipeline.py). Text-only
-# spatial-reasoning model — takes Step 1's detected-entities JSON and
-# computes blocked/placeable zones. Kept separate from GROQ_MODEL (vision).
-_ZONE_TEXT_MODEL = "llama-3.3-70b-versatile"
+_ZONE_TEXT_MODEL = "openai/gpt-oss-120b"
 
 _ZONE_PROMPT = """You are a spatial-reasoning engine for room-layout analysis. The image is {width}x{height} pixels.
 
@@ -92,20 +77,14 @@ Be practical, specific, and actionable."""
 
 
 class GroqService:
-    """
-    Role: Furniture Placement Advisor & Shopping List Generator
-    Uses Llama 4 Scout Vision for spatial analysis and placement planning.
-    """
+    """Role: Furniture Placement Advisor & Shopping List Generator Uses Llama 4 Scout Vision for spatial analysis and placement planning."""
 
     def __init__(self, api_key: str, model: str = _VISION_MODEL) -> None:
         self._client = Groq(api_key=api_key)
         self._model = model
 
     def describe(self, image_path: str, context: str = "") -> str:
-        """
-        Returns a detailed placement plan and shopping list.
-        `context` grounds the response with CV zone/object detections.
-        """
+        """Returns a detailed placement plan and shopping list."""
         try:
             image_bytes = open(image_path, "rb").read()
             ext = image_path.rsplit(".", 1)[-1].lower()
@@ -153,15 +132,7 @@ class GroqService:
             return ""
 
     def plan_zones(self, entities: dict, width: int, height: int) -> dict:
-        """
-        STEP 2 of the sequential scene pipeline.
-        Text-only spatial reasoning over Step 1's detected-entities JSON.
-        Computes blocked_zones (walls/doors/windows/furniture/objects with
-        padding) and placeable_zones (clear areas for new furniture).
-
-        Never raises. Returns {} on any failure — caller substitutes a
-        degraded empty result ({"blocked_zones": [], "placeable_zones": []}).
-        """
+        """STEP 2 of the sequential scene pipeline."""
         try:
             entities_json = json.dumps(entities, ensure_ascii=False)
             prompt = _ZONE_PROMPT.format(

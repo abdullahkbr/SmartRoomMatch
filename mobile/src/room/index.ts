@@ -1,0 +1,10 @@
+export { RoomCanvas } from './RoomCanvas';
+export type { RoomCanvasHandle } from './RoomCanvas';
+export { autoLayout, buildRoom, layoutMatches, layoutPayload, loadLayout, parseLayout, restorePlacements, saveLayout, suggestCorners } from './api';
+export { addProduct, hasSize, moveTo, removePlacement, rotateBy, setPlacements, totalPrice } from './editor';
+export type { CatalogueProduct } from './editor';
+export { placementConflicts } from './geometry';
+export { convertInput, parseOptionalRoomSize, parseRoomSize } from './size';
+export type { Unit, Field as SizeField } from './size';
+export type { ModelStatus } from './scene';
+export type { BuiltRoom, CornerSuggestion, EditorState, Placement, SavedLayout } from './types';

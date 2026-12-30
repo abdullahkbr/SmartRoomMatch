@@ -1,18 +1,4 @@
-"""
-YOLO Object Detector
-─────────────────────
-Uses YOLOv8n (pre-trained on COCO) to detect and label specific objects
-in room images: person, bed, chair, couch, mattress, shoes, laptop, etc.
-
-Draws colour-coded bounding boxes with class labels and confidence scores
-directly on the image alongside the OpenCV zone overlays.
-
-Installation (run once on your PC):
-    pip install ultralytics
-
-The model (yolov8n.pt, ~6 MB) downloads automatically on first use
-from ultralytics CDN — no manual download needed.
-"""
+"""YOLO Object Detector"""
 
 import logging
 from dataclasses import dataclass, field
@@ -23,9 +9,6 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# ── COCO classes we care about in a room context ───────────────────────────
-# Maps COCO class ID → (display label, box colour)
-# Full COCO reference: https://cocodataset.org/#stuff-eval
 ROOM_CLASSES = {
     0:  ("Person",        (  0, 100, 255)),   # orange
     13: ("Bench",         (200, 100,   0)),   # dark cyan
@@ -80,6 +63,7 @@ class DetectedObject:
     y:          int
     w:          int
     h:          int
+    polygon:    list[list[int]] | None = None   # [[x,y], ...] outline of the actual object shape (from YOLO segmentation), None if unavailable
 
     def to_dict(self):
         return {
@@ -87,6 +71,7 @@ class DetectedObject:
             "confidence": round(self.confidence, 2),
             "x": self.x, "y": self.y,
             "w": self.w, "h": self.h,
+            "polygon":    self.polygon,
         }
 
 
@@ -106,17 +91,9 @@ class ObjectDetectionResult:
 
 
 class ObjectDetector:
-    """
-    Wraps YOLOv8 inference for room object detection.
+    """Wraps YOLOv8 inference for room object detection."""
 
-    Single responsibility: detect objects, draw labelled boxes,
-    return structured results. Does not validate or save files.
-
-    Lazy-loads the model on first use so startup is instant even
-    if ultralytics is freshly installed.
-    """
-
-    def __init__(self, model_name: str = "yolov8m.pt") -> None:
+    def __init__(self, model_name: str = "yolov8n-seg.pt") -> None:
         self._model_name = model_name
         self._model = None   # loaded lazily on first detect() call
 
@@ -136,18 +113,7 @@ class ObjectDetector:
             raise RuntimeError(f"Failed to load YOLO model: {exc}")
 
     def detect(self, image: np.ndarray) -> tuple[np.ndarray, ObjectDetectionResult]:
-        """
-        Run YOLOv8 on the image, draw labelled boxes, return results.
-
-        Parameters
-        ----------
-        image : np.ndarray  BGR image (already preprocessed)
-
-        Returns
-        -------
-        annotated : np.ndarray           image with YOLO boxes drawn
-        result    : ObjectDetectionResult structured detection data
-        """
+        """Run YOLOv8 on the image, draw labelled boxes, return results."""
         self._load_model()
 
         annotated = image.copy()
@@ -165,7 +131,9 @@ class ObjectDetector:
             if pred.boxes is None:
                 continue
 
-            for box in pred.boxes:
+            has_masks = pred.masks is not None
+
+            for idx, box in enumerate(pred.boxes):
                 cls_id = int(box.cls[0])
                 conf   = float(box.conf[0])
 
@@ -175,7 +143,7 @@ class ObjectDetector:
 
                 label_str, colour = ROOM_CLASSES[cls_id]
 
-                # Bounding box coordinates
+                # Bounding box coordinates (kept for zone-carving / API compatibility)
                 x1, y1, x2, y2 = map(int, box.xyxy[0])
                 bw, bh = x2 - x1, y2 - y1
 
@@ -184,16 +152,31 @@ class ObjectDetector:
                 if bw * bh < img_area * 0.001:
                     continue
 
-                # Draw box
-                cv2.rectangle(annotated, (x1, y1), (x2, y2), colour, BOX_THICKNESS, cv2.LINE_AA)
+                # Real object outline from the segmentation mask, when available
+                polygon = None
+                if has_masks:
+                    polygon = self._largest_polygon(pred.masks.xy[idx])
+
+                if polygon is not None and len(polygon) >= 3:
+                    pts = np.array(polygon, dtype=np.int32).reshape((-1, 1, 2))
+                    overlay = annotated.copy()
+                    cv2.fillPoly(overlay, [pts], colour)
+                    cv2.addWeighted(overlay, 0.30, annotated, 0.70, 0, annotated)
+                    cv2.polylines(annotated, [pts], True, colour, BOX_THICKNESS, cv2.LINE_AA)
+                    label_x, label_y = int(pts[:, 0, 0].min()), int(pts[:, 0, 1].min())
+                else:
+                    # No mask available for this detection — fall back to a box
+                    cv2.rectangle(annotated, (x1, y1), (x2, y2), colour, BOX_THICKNESS, cv2.LINE_AA)
+                    label_x, label_y = x1, y1
 
                 # Draw label with confidence
                 display = f"{label_str} {int(conf * 100)}%"
-                self._draw_label(annotated, display, x1, y1, colour, w, h)
+                self._draw_label(annotated, display, label_x, label_y, colour, w, h)
 
                 result.detected.append(DetectedObject(
                     label=label_str, confidence=conf,
                     x=x1, y=y1, w=bw, h=bh,
+                    polygon=[[int(px), int(py)] for px, py in polygon] if polygon is not None else None,
                 ))
 
         logger.info(
@@ -202,6 +185,52 @@ class ObjectDetector:
             [d.label for d in result.detected],
         )
         return annotated, result
+
+    def detect_objects(
+        self,
+        image: np.ndarray,
+        *,
+        class_ids: set[int] | None = None,
+        min_area_frac: float = 0.008,
+    ) -> list[DetectedObject]:
+        """Boxes only — used to crop catalog photos. Does not draw or change room analysis."""
+        self._load_model()
+        h, w = image.shape[:2]
+        allowed = class_ids if class_ids is not None else set(ROOM_CLASSES)
+        found: list[DetectedObject] = []
+        try:
+            predictions = self._model(image, verbose=False, conf=CONF_THRESHOLD)
+        except Exception as exc:
+            logger.warning("YOLO object scan failed: %s", exc)
+            return found
+
+        for pred in predictions:
+            if pred.boxes is None:
+                continue
+            for box in pred.boxes:
+                cls_id = int(box.cls[0])
+                if cls_id not in allowed:
+                    continue
+                conf = float(box.conf[0])
+                x1, y1, x2, y2 = map(int, box.xyxy[0])
+                bw, bh = x2 - x1, y2 - y1
+                if bw * bh < h * w * min_area_frac:
+                    continue
+                label_str = ROOM_CLASSES[cls_id][0] if cls_id in ROOM_CLASSES else str(cls_id)
+                found.append(DetectedObject(
+                    label=label_str, confidence=conf,
+                    x=x1, y=y1, w=bw, h=bh,
+                ))
+        return found
+
+    def _largest_polygon(self, mask_xy: np.ndarray) -> np.ndarray | None:
+        """YOLO-seg's mask.xy is already the polygon outline of the segment in pixel coordinates."""
+        if mask_xy is None or len(mask_xy) < 3:
+            return None
+        pts = np.array(mask_xy, dtype=np.float32).reshape((-1, 1, 2))
+        epsilon = 0.003 * cv2.arcLength(pts, True)
+        simplified = cv2.approxPolyDP(pts, epsilon, True)
+        return simplified.reshape((-1, 2))
 
     def _draw_label(self, image, text, x, y, colour, img_w, img_h):
         scale = max(img_w / 1800, 0.44)

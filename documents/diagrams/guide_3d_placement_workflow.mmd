@@ -1,0 +1,14 @@
+%% Moving a piece in the 3D room (layoutEditor.js + layoutGeometry.js)
+flowchart TB
+  A["pointerdown on furniture mesh<br/>(raycaster pick)"] --> B{"moved > 4 px?<br/>DRAG_THRESHOLD_PX"}
+  B -- no --> SEL["select(): selection card<br/>price, W x D x H, zone, fit"]
+  B -- yes --> C["pointermove: viewer.floorPoint()<br/>pointer ray meets plane y = 0"]
+  C --> D["clampToRoom() keeps footprint in room"]
+  D --> E["checkPlacement(): inside room, inside a zone,<br/>no overlap, no door swing"]
+  E -- ok --> G["green outline preview"]
+  E -- fail --> H["red outline + reason"]
+  G --> I["pointerup: commit(mutator, 'Move')<br/>undo snapshot, re-render from state"]
+  H --> J["pointerup: snap back to last valid spot"]
+  I --> K["onChange: floor plan, info panel,<br/>zone recommendations refresh"]
+  R["R key / Rotate button: rotateSelected(90)"] --> E
+  DEL["Delete key / Remove: commit filter"] --> K

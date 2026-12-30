@@ -1,33 +1,61 @@
-/**
- * productDetailPage.js
- * ─────────────────────
- * Boots the Product Detail page (pages/product-detail.html):
- *  - Reads ?id= from the URL, fetches that product
- *  - Renders gallery, info panel, accordion sections, related products
- *  - Wires quantity stepper, Add to Cart / Buy Now, thumbnail gallery, accordions
- */
+/** productDetailPage.js Boots the Product Detail page (pages/product-detail.html): - Reads ?id= from the URL. */
 
 import { fetchProductById, fetchProducts } from "../api/productsApi.js";
-import { productCard, initCartButtons }    from "../components/productCard.js";
-import { initScrollReveal }         from "../utils/scrollReveal.js";
-import { cart }                     from "../components/cart.js";
+import { productCard, initCartButtons } from "../components/productCard.js";
+import { initScrollReveal } from "../utils/scrollReveal.js";
+import { cart } from "../components/cart.js";
+import { parseProductId, stockState } from "../utils/productView.js";
 import { toastSuccess, toastError } from "../components/toast.js";
+import { initFavoriteButtons } from "../components/favorites.js";
+import { PLACEHOLDER_IMG } from "../utils/placeholder.js";
+import { initModel3dButtons } from "../components/model3dViewer.js";
+import { trackView } from "../utils/track.js";
+import { initReviews, ratingLineHTML } from "../components/reviews.js?v=1";
 
 let root, relatedSection, relatedGrid, crumbName;
 
 export function initProductDetailPage() {
-  root           = document.getElementById("pd-root");
+  root = document.getElementById("pd-root");
   relatedSection = document.getElementById("pd-related-section");
-  relatedGrid    = document.getElementById("pd-related-grid");
-  crumbName      = document.getElementById("pd-breadcrumb-name");
+  relatedGrid = document.getElementById("pd-related-grid");
+  crumbName = document.getElementById("pd-breadcrumb-name");
 
   const productId = new URLSearchParams(location.search).get("id");
   load(productId);
 }
 
-async function load(productId) {
-  if (!productId) {
-    root.innerHTML = `<p class="error-state">No product specified.</p>`;
+/** Seconds before a missing product sends the shopper back to the catalogue. */
+const REDIRECT_AFTER_S = 5;
+
+function showNotFound() {
+  document.title = "Product not found — RoomFit";
+  crumbName.textContent = "Not found";
+  root.innerHTML = `
+    <div class="pd-missing" role="alert">
+      <h1>This product isn’t available</h1>
+      <p>It may have been removed, or the link is wrong.
+         Taking you back to the catalogue in <span id="pd-redirect-s">${REDIRECT_AFTER_S}</span> s.</p>
+      <a class="btn btn--primary" href="./products.html">Browse products now</a>
+    </div>`;
+  let left = REDIRECT_AFTER_S;
+  const timer = setInterval(() => {
+    left -= 1;
+    const el = document.getElementById("pd-redirect-s");
+    if (el) el.textContent = Math.max(0, left);
+    if (left <= 0) {
+      clearInterval(timer);
+      // replace, not assign: with assign, Back from the catalogue returns to
+      // this page, which sends the shopper straight on again — a loop.
+      location.replace("./products.html");
+    }
+  }, 1000);
+}
+
+async function load(rawId) {
+  // Not a usable id at all: no request is made.
+  const productId = parseProductId(String(rawId ?? ""));
+  if (productId === null) {
+    showNotFound();
     return;
   }
 
@@ -35,25 +63,34 @@ async function load(productId) {
   try {
     product = await fetchProductById(productId);
   } catch (err) {
-    root.innerHTML = `<p class="error-state">Failed to load product. Is the backend running?</p>`;
+    // The server could not be asked (or failed). That says nothing about
+    // whether the product exists, so do not claim it is gone or redirect.
+    root.innerHTML = `
+      <div class="pd-missing" role="alert">
+        <h1>Can’t load this product right now</h1>
+        <p>The store could not be reached. Check your connection and try again.</p>
+        <button class="btn btn--primary" type="button" id="pd-retry">Try again</button>
+      </div>`;
+    document.getElementById("pd-retry")?.addEventListener("click", () => load(rawId));
     return;
   }
 
   if (!product) {
-    root.innerHTML = `<p class="error-state">Product not found.</p>`;
+    showNotFound();
     return;
   }
 
-  document.title = `${product.name} — SmartRoomMatch`;
+  // Counted only once the product actually resolved, so a bad id in the URL
+  // does not register as interest in something that is not there.
+  trackView(product.id);
+
+  document.title = `${product.name} — RoomFit`;
   crumbName.textContent = product.name;
 
   renderProduct(product);
   loadRelated(product);
 }
 
-/* ── Build a small thumbnail set from the product's own image
-   (main + numbered siblings following the "..._01.jpg" naming convention
-   already used across assets/images). Broken thumbnails are dropped silently. */
 function buildGallery(imgSrc) {
   const match = imgSrc.match(/^(.*_)(\d{2})(\.\w+)$/);
   if (!match) return [imgSrc];
@@ -65,24 +102,18 @@ function buildGallery(imgSrc) {
   return [imgSrc, ...variants.filter((v) => v !== imgSrc)];
 }
 
-/* Deterministic pseudo-rating so the same product always shows the same
-   stars/review count (no ratings field exists in the product data yet). */
-function ratingFor(id) {
-  let hash = 0;
-  for (const ch of String(id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const stars   = (3.6 + (hash % 14) / 10).toFixed(1);
-  const reviews = 12 + (hash % 180);
-  return { stars: Number(stars), reviews };
-}
-
 function renderProduct(product) {
   const imgSrc = `../${product.image_url.replace("./", "")}`;
-  const fallback = "../assets/images/bedroom/beds/beds_modern_01.jpg";
+  const fallback = PLACEHOLDER_IMG;
   const gallery = buildGallery(imgSrc);
   const price = `Rs. ${Number(product.price).toLocaleString("en-PK")}`;
-  const { stars, reviews } = ratingFor(product.id);
-  const fullStars = Math.floor(stars);
-  const tags = product.tags || [];
+  // tags are [subcategory, type, "3d"]: the type is the readable one.
+  const typeName = (product.tags || [])[1] || "";
+  // Chips show only what is recorded about the product. The tags used to be
+  // shown here, which put internal values ("sofas", "3d") in front of shoppers.
+  const facts = [product.style, product.material, product.color].filter(
+    Boolean,
+  );
 
   root.innerHTML = `
     <div class="pd-layout" data-reveal="fade">
@@ -92,14 +123,22 @@ function renderProduct(product) {
           <img id="pd-main-img" src="${e(gallery[0])}" alt="${e(product.name)}"
                onerror="this.src='${fallback}'" />
         </div>
-        ${gallery.length > 1 ? `
+        ${
+          gallery.length > 1
+            ? `
           <div class="pd-gallery__thumbs" id="pd-thumbs">
-            ${gallery.map((src, i) => `
+            ${gallery
+              .map(
+                (src, i) => `
               <button type="button" class="pd-thumb ${i === 0 ? "pd-thumb--active" : ""}" data-src="${e(src)}">
                 <img src="${e(src)}" alt="${e(product.name)} thumbnail ${i + 1}"
                      onerror="this.closest('.pd-thumb').remove()" />
-              </button>`).join("")}
-          </div>` : ""}
+              </button>`,
+              )
+              .join("")}
+          </div>`
+            : ""
+        }
       </div>
 
       <!-- Info -->
@@ -107,28 +146,21 @@ function renderProduct(product) {
         <p class="pd-info__category">${e(product.category)}</p>
         <h1 class="pd-info__title">${e(product.name)}</h1>
 
-        <div class="pd-info__rating">
-          <span class="pd-stars" aria-label="${stars} out of 5 stars">
-            ${Array.from({ length: 5 }, (_, i) => `
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="${i < fullStars ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5">
-                <polygon points="12 2 15.09 8.63 22 9.24 17 14.14 18.18 21 12 17.77 5.82 21 7 14.14 2 9.24 8.91 8.63 12 2"/>
-              </svg>`).join("")}
-          </span>
-          <span class="pd-rating-num">${stars}</span>
-          <span class="pd-rating-count">(${reviews} reviews)</span>
-        </div>
+        <div class="pd-info__rating" id="pd-rating"><span class="pd-rating-count">Loading reviews…</span></div>
 
-        <p class="pd-info__price">${price}</p>
+        <p class="pd-info__price" data-offer-price="${e(product.id)}">${price}</p>
+        ${stockLine(product)}
 
-        <p class="pd-info__desc">
-          A ${e(product.category).toLowerCase()} piece crafted for comfort and everyday elegance.
-          ${tags.length ? `Designed with a ${tags.slice(0, 3).join(", ")} character, it blends naturally into a modern home while remaining durable enough for daily use.` : ""}
-        </p>
+        <p class="pd-info__desc">${e(describe(product, typeName))}</p>
 
-        ${tags.length ? `
+        ${
+          facts.length
+            ? `
           <div class="pd-tags">
-            ${tags.map((t) => `<span class="pd-tag">${e(t)}</span>`).join("")}
-          </div>` : ""}
+            ${facts.map((t) => `<span class="pd-tag">${e(t)}</span>`).join("")}
+          </div>`
+            : ""
+        }
 
         <!-- Options -->
         <div class="pd-options">
@@ -145,7 +177,7 @@ function renderProduct(product) {
             <label>Quantity</label>
             <div class="pd-qty">
               <button type="button" class="pd-qty__btn" id="pd-qty-minus" aria-label="Decrease quantity">−</button>
-              <input type="text" id="pd-qty-val" value="1" readonly inputmode="numeric" />
+              <input type="text" id="pd-qty-val" value="1" readonly inputmode="numeric" aria-live="polite" />
               <button type="button" class="pd-qty__btn" id="pd-qty-plus" aria-label="Increase quantity">+</button>
             </div>
           </div>
@@ -161,6 +193,27 @@ function renderProduct(product) {
             Buy Now
           </button>
         </div>
+        <button type="button" class="pd-fav" id="pd-fav" data-fav-id="${e(product.id)}" data-fav-name="${e(product.name)}" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.8 8.4 2.7 5 6 5c2 0 3.3 1 4 2.2h4C14.7 6 16 5 18 5c3.3 0 5.2 3.4 3.6 6.9C19.5 16.4 12 21 12 21z"/></svg>
+          <span data-fav-text>Save to favorites</span>
+        </button>
+        ${
+          product.model_url
+            ? `
+        <!-- The product is a 3D model, so it can be inspected rather than
+             only looked at. Full width because on this page it is a primary
+             thing to do, not a corner affordance as it is on a card. -->
+        <button type="button" class="btn btn--outline btn--lg pd-view-3d"
+                data-model-src="${product.model_url}"
+                data-model-name="${String(product.name).replace(/"/g, "&quot;")}"
+                data-model-depth="../">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>
+          </svg>
+          <span>View in 3D</span>
+        </button>`
+            : ""
+        }
 
         <!-- Trust badges -->
         <div class="pd-trust">
@@ -180,24 +233,58 @@ function renderProduct(product) {
 
         <!-- Accordion -->
         <div class="pd-accordion" id="pd-accordion">
-          ${accordionItem("Description", `A ${e(product.category).toLowerCase()} favourite — ${e(product.name)} is built with quality materials and finished for a premium look that fits seamlessly into any modern interior.`, true)}
-          ${accordionItem("Specifications", `
+          ${accordionItem("Description", e(describe(product, typeName)), true)}
+          ${accordionItem(
+            "Specifications",
+            `
             <ul class="pd-spec-list">
               <li><span>Category</span><span>${e(product.category)}</span></li>
               <li><span>Product ID</span><span>${e(product.id)}</span></li>
-              ${tags.length ? `<li><span>Style</span><span>${tags.map(e).join(", ")}</span></li>` : ""}
+              ${product.width_cm && product.depth_cm ? `<li><span>Dimensions</span><span>${e(product.width_cm)} × ${e(product.depth_cm)} × ${e(product.height_cm)} cm (W × D × H)</span></li>` : ""}
+              ${product.style ? `<li><span>Style</span><span>${e(product.style)}</span></li>` : ""}
+              ${product.material ? `<li><span>Material</span><span>${e(product.material)}</span></li>` : ""}
+              ${product.source ? `<li><span>3D model</span><span>${e(product.source)} · <a href="./credits.html">${e(product.license || "credits")}</a></span></li>` : ""}
               <li><span>Assembly</span><span>Minimal assembly required</span></li>
-            </ul>`)}
+            </ul>`,
+          )}
           ${accordionItem("Shipping &amp; Returns", `Standard delivery takes 5–9 business days depending on your city. Items can be returned within 7 days of delivery if unused and in original packaging.`)}
         </div>
       </div>
-    </div>`;
+    </div>
+    <section class="pd-reviews" id="pd-reviews" aria-label="Customer reviews"></section>`;
 
   initScrollReveal(root);
   initGallery();
-  initQuantity();
+  initQuantity(product);
   initAccordion();
   initActions(product);
+  // The heart on this page and on the related cards, kept in step with each other.
+  initFavoriteButtons((msg, kind) => (kind === "error" ? toastError(msg) : toastSuccess(msg)));
+  initModel3dButtons(document, "../");
+  initReviews(document.getElementById("pd-reviews"), product.id, (summary) => {
+    const line = document.getElementById("pd-rating");
+    if (line) line.innerHTML = ratingLineHTML(summary);
+  });
+}
+
+/** A description built only from what is recorded about the product: its type, style, material, room and size. */
+function describe(product, typeName) {
+  const type = typeName || "piece";
+  const lead = [product.style, type].filter(Boolean).join(" ").toLowerCase();
+  const material = product.material
+    ? ` in ${product.material.toLowerCase()}`
+    : "";
+  const room = product.category
+    ? ` for the ${product.category.toLowerCase()}`
+    : "";
+  let text = `A ${lead}${material}${room}.`;
+  if (product.width_cm && product.depth_cm && product.height_cm) {
+    text +=
+      ` It measures ${Math.round(product.width_cm)} × ${Math.round(product.depth_cm)} × ` +
+      `${Math.round(product.height_cm)} cm (W × D × H), so you can check it against your ` +
+      `room before you buy.`;
+  }
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function accordionItem(title, bodyHtml, open = false) {
@@ -215,7 +302,7 @@ function accordionItem(title, bodyHtml, open = false) {
 
 /* ── Gallery: click thumbnail → fade-swap main image ── */
 function initGallery() {
-  const main   = document.getElementById("pd-main-img");
+  const main = document.getElementById("pd-main-img");
   const thumbs = document.querySelectorAll(".pd-thumb");
   if (!main || !thumbs.length) return;
 
@@ -235,22 +322,39 @@ function initGallery() {
 }
 
 /* ── Quantity stepper ── */
-function initQuantity() {
-  const val   = document.getElementById("pd-qty-val");
+function stockLine(product) {
+  const st = stockState(product.stock);
+  return `<p class="pd-stock pd-stock--${st.kind}" id="pd-stock">${e(st.label)}</p>`;
+}
+
+function initQuantity(product) {
+  const val = document.getElementById("pd-qty-val");
   const minus = document.getElementById("pd-qty-minus");
-  const plus  = document.getElementById("pd-qty-plus");
+  const plus = document.getElementById("pd-qty-plus");
   if (!val) return;
 
+  // The stepper stops at the stock on hand (and the 20-per-line ceiling).
+  const limit = stockState(product.stock).max;
+  const sync = () => {
+    minus.disabled = Number(val.value) <= 1 || limit <= 0;
+    plus.disabled = Number(val.value) >= limit;
+  };
+  if (limit <= 0) val.value = "0";
   minus.addEventListener("click", () => {
     val.value = Math.max(1, parseInt(val.value, 10) - 1);
+    sync();
   });
   plus.addEventListener("click", () => {
-    val.value = Math.min(20, parseInt(val.value, 10) + 1);
+    val.value = Math.min(limit, parseInt(val.value, 10) + 1);
+    sync();
   });
+  sync();
 
   document.querySelectorAll(".pd-swatch").forEach((s) => {
     s.addEventListener("click", () => {
-      document.querySelectorAll(".pd-swatch").forEach((x) => x.classList.remove("pd-swatch--active"));
+      document
+        .querySelectorAll(".pd-swatch")
+        .forEach((x) => x.classList.remove("pd-swatch--active"));
       s.classList.add("pd-swatch--active");
     });
   });
@@ -260,7 +364,9 @@ function initQuantity() {
 function initAccordion() {
   document.querySelectorAll(".pd-accordion__head").forEach((head) => {
     head.addEventListener("click", () => {
-      head.closest(".pd-accordion__item").classList.toggle("pd-accordion__item--open");
+      head
+        .closest(".pd-accordion__item")
+        .classList.toggle("pd-accordion__item--open");
     });
   });
 }
@@ -273,13 +379,38 @@ function initActions(product) {
   const addBtn = document.getElementById("pd-add-cart");
   const buyBtn = document.getElementById("pd-buy-now");
 
+  const st = stockState(product.stock);
+  const soldOut = !st.canBuy;
+  if (soldOut) {
+    for (const b of [addBtn, buyBtn]) {
+      b.disabled = true;
+      b.title = st.label;
+    }
+    addBtn.querySelector("span").textContent =
+      st.kind === "out" ? "Out of stock" : "Unavailable";
+  }
+
+  /** Returns true when the cart now holds this product. */
   const addToCart = () => {
-    if (!cart.has(product.id)) {
-      cart.add(cartProduct);
-      toastSuccess(`${product.name} added to cart!`);
+    if (soldOut) {
+      toastError(`${product.name}: ${st.label.toLowerCase()}.`);
+      return false;
+    }
+    const qty = parseInt(document.getElementById("pd-qty-val")?.value, 10) || 1;
+    const r = cart.add(cartProduct, qty);
+    if (r.added > 0) {
+      toastSuccess(
+        `${r.added > 1 ? r.added + " × " : ""}${product.name} added to cart!`,
+      );
+    } else if (r.capped) {
+      toastError(`All ${cart.quantityOf(product.id)} in stock are already in your cart.`);
+    }
+    if (r.capped && r.added > 0) {
+      toastError(`Only ${cart.quantityOf(product.id)} in stock — cart updated to that.`);
     }
     addBtn.classList.add("in-cart");
     addBtn.querySelector("span").textContent = "Added to Cart";
+    return cart.has(product.id);
   };
 
   addBtn.addEventListener("click", () => {
@@ -291,12 +422,14 @@ function initActions(product) {
   buyBtn.addEventListener("click", () => {
     buyBtn.classList.add("pd-btn-pop");
     setTimeout(() => buyBtn.classList.remove("pd-btn-pop"), 300);
-    addToCart();
+    if (!addToCart()) return;
     toastSuccess("Redirecting to checkout…");
-    setTimeout(() => alert("Checkout coming in 60% milestone!"), 250);
+    setTimeout(() => {
+      window.location.href = "./checkout.html";
+    }, 400);
   });
 
-  if (cart.has(product.id)) {
+  if (!soldOut && cart.has(product.id)) {
     addBtn.classList.add("in-cart");
     addBtn.querySelector("span").textContent = "Added to Cart";
   }
@@ -312,7 +445,13 @@ async function loadRelated(product) {
 
     relatedSection.style.display = "";
     relatedGrid.innerHTML = related
-      .map((p, i) => productCard(p, { showBadge: false, depth: "pages", revealDelay: i * 60 }))
+      .map((p, i) =>
+        productCard(p, {
+          showBadge: false,
+          depth: "pages",
+          revealDelay: i * 60,
+        }),
+      )
       .join("");
     initCartButtons(relatedGrid);
     initScrollReveal(relatedGrid);

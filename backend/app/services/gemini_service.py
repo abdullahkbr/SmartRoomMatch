@@ -1,19 +1,8 @@
-"""
-Gemini Service — Room Analyst (Full Potential Mode)
-────────────────────────────────────────────────────
-Role in ensemble: PRIMARY VISION ANALYST
-  • Identifies all visible furniture and objects with positions
-  • Estimates room style (modern, traditional, minimalist, etc.)
-  • Extracts dominant color palette
-  • Estimates usable floor area category (small/medium/large)
-  • Recommends furniture categories that would suit the room
-  • Returns structured, detailed analysis grounded in CV detections
-
-Gemini Flash is used — best multimodal vision quality.
-"""
+"""Gemini Service — Room Analyst"""
 
 import json
 import logging
+import time
 
 from google import genai
 from google.genai import types
@@ -83,21 +72,14 @@ Be precise and specific. Do not mention products by brand. Focus only on what is
 
 
 class GeminiService:
-    """
-    Role: Primary Room Analyst
-    Extracts structured room intelligence: furniture inventory, style, 
-    colors, space assessment, and furniture recommendations.
-    """
+    """Role: Primary Room Analyst Extracts structured room intelligence: furniture inventory, style, colors, space assessment."""
 
     def __init__(self, api_key: str, model: str = _DEFAULT_MODEL) -> None:
         self._client = genai.Client(api_key=api_key)
         self._model = model
 
     def describe(self, image_path: str, context: str = "") -> str:
-        """
-        Returns a structured multi-section room analysis.
-        `context` grounds the response with YOLO detections.
-        """
+        """Returns a structured multi-section room analysis."""
         try:
             image_bytes = open(image_path, "rb").read()
             ext = image_path.rsplit(".", 1)[-1].lower()
@@ -129,14 +111,7 @@ class GeminiService:
             return ""
 
     def refine_scene(self, image_path: str, step1: dict, step2: dict, width: int, height: int) -> dict:
-        """
-        STEP 3 of the sequential scene pipeline.
-        Sends the image plus Step1(HF)+Step2(Groq) combined JSON and asks
-        Gemini to review/refine into one final items list.
-
-        Never raises. Returns {} on any failure — caller substitutes a
-        degraded result (falls back to step1/step2 items untouched).
-        """
+        """STEP 3 of the sequential scene pipeline."""
         try:
             image_bytes = open(image_path, "rb").read()
             ext = image_path.rsplit(".", 1)[-1].lower()
@@ -153,18 +128,31 @@ class GeminiService:
                 step2_json=json.dumps(step2, ensure_ascii=False),
             )
 
-            response = self._client.models.generate_content(
-                model=self._model,
-                contents=[
-                    types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-                    prompt,
-                ],
-            )
-            text = (response.text or "").strip()
-            parsed = extract_json(text)
-            if not parsed:
-                logger.warning("Gemini refine_scene() — could not parse JSON from response")
-            return parsed
+            contents = [
+                types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
+                prompt,
+            ]
+
+            # Gemini occasionally returns a transient 503 ("model overloaded")
+            # — retry a couple of times with backoff before giving up.
+            last_exc: Exception | None = None
+            for attempt in range(3):
+                try:
+                    response = self._client.models.generate_content(
+                        model=self._model, contents=contents,
+                    )
+                    text = (response.text or "").strip()
+                    parsed = extract_json(text)
+                    if not parsed:
+                        logger.warning("Gemini refine_scene() — could not parse JSON from response")
+                    return parsed
+                except Exception as exc:
+                    last_exc = exc
+                    if "503" not in str(exc) and "UNAVAILABLE" not in str(exc):
+                        raise
+                    if attempt < 2:
+                        time.sleep(1.5 * (attempt + 1))
+            raise last_exc
         except Exception as exc:
             logger.warning("Gemini refine_scene() failed: %s", exc)
             return {}

@@ -1,15 +1,13 @@
-// Wraps an existing product grid/container into a horizontally
-// swipeable scroll-snap carousel with prev/next arrow buttons.
-// Does NOT touch card markup, data, or click handlers — purely
-// adds navigation affordances around the existing container.
 export function initProductCarousel(containerSelector = "#featured-grid") {
-  const container = typeof containerSelector === "string"
-    ? document.querySelector(containerSelector)
-    : containerSelector;
+  const container =
+    typeof containerSelector === "string"
+      ? document.querySelector(containerSelector)
+      : containerSelector;
   if (!container) return;
 
   // Avoid double-wrapping if called twice
-  if (container.closest(".carousel-wrap")) return setupArrows(container.closest(".carousel-wrap"));
+  if (container.closest(".carousel-wrap"))
+    return setupArrows(container.closest(".carousel-wrap"));
 
   // Inject CSS directly to bypass aggressive browser caching
   if (!document.getElementById("carousel-injected-styles")) {
@@ -53,7 +51,7 @@ export function initProductCarousel(containerSelector = "#featured-grid") {
   const prevBtn = document.createElement("button");
   prevBtn.type = "button";
   prevBtn.className = "carousel-arrow carousel-arrow--prev";
-  prevBtn.setAttribute("aria-label", "Scroll left");
+  prevBtn.setAttribute("aria-label", "Previous products");
   prevBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>`;
 
   const dotsWrap = document.createElement("div");
@@ -62,7 +60,7 @@ export function initProductCarousel(containerSelector = "#featured-grid") {
   const nextBtn = document.createElement("button");
   nextBtn.type = "button";
   nextBtn.className = "carousel-arrow carousel-arrow--next";
-  nextBtn.setAttribute("aria-label", "Scroll right");
+  nextBtn.setAttribute("aria-label", "Next products");
   nextBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>`;
 
   controlsWrap.appendChild(prevBtn);
@@ -70,8 +68,24 @@ export function initProductCarousel(containerSelector = "#featured-grid") {
   controlsWrap.appendChild(nextBtn);
   wrap.appendChild(controlsWrap);
 
+  // The track is a labelled, focusable region: arrow keys scroll it, and
+  // touch users swipe it natively (scroll-snap).
+  trackA11y(container);
   setupArrows(wrap);
 }
+
+function trackA11y(track) {
+  track.setAttribute("role", "region");
+  if (!track.hasAttribute("aria-label"))
+    track.setAttribute("aria-label", "Products");
+  if (!track.hasAttribute("tabindex")) track.tabIndex = 0;
+}
+
+/** Smooth scrolling, unless the visitor asked for less motion. */
+const scrollBehavior = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
 
 function setupArrows(wrap) {
   const track = wrap.querySelector(".carousel-track");
@@ -81,36 +95,62 @@ function setupArrows(wrap) {
 
   function scrollByCard(dir) {
     const card = track.querySelector(":scope > *");
-    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || 24);
-    const width = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
-    track.scrollBy({ left: dir * width, behavior: "smooth" });
+    const gap = parseFloat(
+      getComputedStyle(track).columnGap || getComputedStyle(track).gap || 24,
+    );
+    const width = card
+      ? card.getBoundingClientRect().width + gap
+      : track.clientWidth * 0.8;
+    track.scrollBy({ left: dir * width, behavior: scrollBehavior() });
   }
+  track.addEventListener("keydown", (e) => {
+    if (e.target !== track) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      scrollByCard(1);
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      scrollByCard(-1);
+    }
+  });
 
   function updateArrowState() {
     const max = track.scrollWidth - track.clientWidth - 4;
     prevBtn.disabled = track.scrollLeft <= 4;
     nextBtn.disabled = track.scrollLeft >= max;
-    
+
     const dotsWrap = wrap.querySelector(".carousel-dots");
     if (dotsWrap && track.scrollWidth > track.clientWidth) {
       // Calculate how many "pages" exist
       const gap = parseFloat(getComputedStyle(track).columnGap || 24);
       const card = track.querySelector(":scope > *");
       const cardWidth = card ? card.getBoundingClientRect().width + gap : 300;
-      
+
       const numItems = track.children.length;
       if (dotsWrap.children.length !== numItems) {
-        dotsWrap.innerHTML = Array(numItems).fill(0).map((_, i) => `<button class="carousel-dot" type="button"></button>`).join("");
+        dotsWrap.innerHTML = Array(numItems)
+          .fill(0)
+          .map(
+            (_, i) =>
+              `<button class="carousel-dot" type="button" aria-label="Show product ${i + 1} of ${numItems}"></button>`,
+          )
+          .join("");
         Array.from(dotsWrap.children).forEach((dot, i) => {
           dot.addEventListener("click", () => {
-            track.scrollTo({ left: i * cardWidth, behavior: "smooth" });
+            track.scrollTo({ left: i * cardWidth, behavior: scrollBehavior() });
           });
         });
       }
-      
-      const activeIndex = Math.min(Math.round(track.scrollLeft / cardWidth), numItems - 1);
+
+      const activeIndex = Math.min(
+        Math.round(track.scrollLeft / cardWidth),
+        numItems - 1,
+      );
       Array.from(dotsWrap.children).forEach((dot, i) => {
         dot.classList.toggle("active", i === activeIndex);
+        if (i === activeIndex) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
       });
     } else if (dotsWrap) {
       dotsWrap.innerHTML = "";

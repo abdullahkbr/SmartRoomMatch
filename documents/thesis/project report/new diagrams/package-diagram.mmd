@@ -1,0 +1,11 @@
+flowchart TB
+  Presentation[Presentation: pages, components, api, utils]
+  API[FastAPI API: routers and Pydantic models]
+  Services[Services: image, room, layout, recommendation]
+  CV[CV: metrology, zones, camera pose]
+  DB[Database: SQLAlchemy and models]
+  Presentation -->|HTTP / JSON| API
+  API --> Services
+  Services --> CV
+  API --> DB
+  Services --> DB

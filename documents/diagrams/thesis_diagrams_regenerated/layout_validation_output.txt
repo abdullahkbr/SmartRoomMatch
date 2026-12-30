@@ -1,0 +1,10 @@
+01_use_case_diagram: OK; canvas 6.27 x 8.30 in; 42 labels; smallest font 6.0 pt
+02_class_diagram: OK; canvas 9.60 x 5.62 in; 203 labels; smallest font 5.0 pt
+03_sequence_diagram: OK; canvas 6.27 x 6.00 in; 33 labels; smallest font 5.0 pt
+04_activity_diagram: OK; canvas 6.27 x 8.43 in; 38 labels; smallest font 6.0 pt
+06_package_diagram: OK; canvas 6.27 x 8.30 in; 30 labels; smallest font 6.3 pt
+07_system_architecture_diagram: OK; canvas 6.27 x 7.75 in; 31 labels; smallest font 6.1 pt
+08_entity_relationship_diagram: OK; canvas 6.27 x 5.25 in; 87 labels; smallest font 6.5 pt
+09_dfd_level_0: OK; canvas 6.27 x 4.90 in; 17 labels; smallest font 6.5 pt
+10_dfd_level_1: OK; canvas 6.27 x 8.47 in; 85 labels; smallest font 6.0 pt
+11_dfd_level_2: OK; canvas 6.27 x 5.90 in; 36 labels; smallest font 6.2 pt

@@ -1,0 +1,40 @@
+erDiagram
+  PRODUCTS ||--o{ REVIEWS : "logical product_id"
+  PRODUCTS ||--o{ FEEDBACK : "logical product_id"
+  PRODUCTS ||--o{ EVENTS : "logical product_id"
+  ORDERS {
+    int id PK
+    string customer_name
+    string payment_method
+    string payment_status
+    jsonb items
+  }
+  PRODUCTS {
+    int id PK
+    string name
+    float price
+    float width_cm
+    float depth_cm
+    float height_cm
+  }
+  REVIEWS {
+    int id PK
+    int product_id
+    int rating
+  }
+  FEEDBACK {
+    int id PK
+    int product_id
+    string upload_id
+    int vote
+  }
+  ROOM_LAYOUTS {
+    int id PK
+    string upload_id UK
+    jsonb layout
+  }
+  EVENTS {
+    int id PK
+    int product_id
+    string kind
+  }

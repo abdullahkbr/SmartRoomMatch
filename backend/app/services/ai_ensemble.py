@@ -1,24 +1,4 @@
-"""
-AI Ensemble Service — Full Potential Multi-Model Room Intelligence
-──────────────────────────────────────────────────────────────────
-Each AI has a dedicated specialized role:
-
-  • Gemini Flash       → PRIMARY ANALYST
-    Furniture inventory, room style, color palette,
-    free space assessment, furniture category recommendations.
-
-  • Groq Llama 4 Scout → PLACEMENT ADVISOR
-    Spatial analysis, placement issues, zone-by-zone placement plan,
-    prioritized shopping list, room improvement score.
-
-  • HuggingFace Llama  → STYLE SPECIALIST
-    Style classification, lighting analysis, color harmony,
-    decor accessories, furniture style tags for product matching.
-
-  • Synthesizer (Groq 70B / Gemini fallback) → MASTER REPORT
-    Merges all three analyses into one actionable room intelligence
-    report with furniture recommendations linked to store catalog.
-"""
+"""AI Ensemble Service — Full Potential Multi-Model Room Intelligence"""
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
@@ -67,10 +47,7 @@ class EnsembleResult:
 
 
 class AIEnsemble:
-    """
-    Orchestrates 3 specialized AI roles in parallel, then synthesizes
-    a master Room Intelligence Report for SmartRoomMatch.
-    """
+    """Orchestrates 3 specialized AI roles in parallel, then synthesizes a master Room Intelligence Report for SmartRoomMatch."""
 
     def __init__(
         self,
@@ -84,10 +61,7 @@ class AIEnsemble:
         self._executor    = ThreadPoolExecutor(max_workers=3)
 
     def describe(self, image_path: str, context: str = "") -> EnsembleResult:
-        """
-        Runs all 3 AI roles in parallel, then synthesizes a master report.
-        `context` — short CV summary (YOLO objects + room zones) for grounding.
-        """
+        """Runs all 3 AI roles in parallel, then synthesizes a master report."""
         result = EnsembleResult()
         futures = {}
 
@@ -168,10 +142,7 @@ class AIEnsemble:
             return ""
 
     def _synthesize(self, descriptions: dict[str, str], context: str = "") -> str:
-        """
-        Use the strongest available text model (Groq 70B / Gemini fallback)
-        to merge all 3 specialized analyses into one Master Report.
-        """
+        """Use the strongest available text model (Groq 70B / Gemini fallback) to merge all 3 specialized analyses into one Master Report."""
         desc_text = "\n\n".join(
             f"--- {name} ---\n{text}" for name, text in descriptions.items()
         )

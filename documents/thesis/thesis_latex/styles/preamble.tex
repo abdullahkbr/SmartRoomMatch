@@ -1,0 +1,45 @@
+%% =====================================================================
+%%  PREAMBLE -- extra packages
+%%  The department formatting (fonts, spacing, headings, captions,
+%%  page numbering, checklist) is in styles/comsats-fyp.cls -- do NOT edit it.
+%% =====================================================================
+%% The document class is loaded in main.tex.
+
+%% Add any extra packages your project needs below, e.g.
+%% \usepackage{siunitx}
+\usepackage{pdflscape}   % landscape page for the complete class diagram
+
+%% ---------------------------------------------------------------------
+%%  Header and footer for the main matter (Chapter 1 onwards)
+%%  Header : the official project title      (11 pt, italic)
+%%  Footer : Department of Computer Science, with the page number on the
+%%           right                           (11 pt, italic)
+%%  The class file only prints a centred page number, so the page styles it
+%%  defines are redefined here instead of editing the class. \hfstyle is the
+%%  class's own 11 pt italic header/footer font. The front matter keeps the
+%%  class's Roman page numbers.
+%% ---------------------------------------------------------------------
+\makeatletter
+\newcommand\fyp@mainheaderfooter{%
+  \fancyhf{}%
+  \fancyhead[C]{\hfstyle\theprojecttitle}%
+  \fancyfoot[L]{\hfstyle Department of Computer Science}%
+  \fancyfoot[R]{\hfstyle\thepage}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}}
+\fancypagestyle{fyp}{\fyp@mainheaderfooter}
+%% Chapter opening pages use the "plain" style, which the class maps to
+%% "fyp" in the main matter; it is spelled out here so those pages carry the
+%% same header and footer.
+\fancypagestyle{plain}{%
+  \if@fypmain
+    \fyp@mainheaderfooter
+  \else
+    \fancyhf{}\fancyfoot[C]{\thepage}%
+    \renewcommand\headrulewidth{0pt}\renewcommand\footrulewidth{0pt}%
+  \fi}
+\makeatother
+
+%% The grey "Guideline" boxes contain instructions and examples.
+%% Before final submission, remove the % from the next line to hide them all.
+\hideguidelines

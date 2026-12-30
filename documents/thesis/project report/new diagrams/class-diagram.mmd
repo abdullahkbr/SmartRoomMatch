@@ -1,0 +1,66 @@
+classDiagram
+  class Product {
+    +int id
+    +str name
+    +str category
+    +str subcategory
+    +float price
+    +float width_cm
+    +float depth_cm
+    +float height_cm
+  }
+  class Order {
+    +int id
+    +str customer_name
+    +str customer_email
+    +str customer_phone
+    +str payment_method
+    +dict[] items
+    +float total_amount
+  }
+  class Review {
+    +int id
+    +int product_id
+    +str author
+    +int rating
+    +str comment
+  }
+  class Feedback {
+    +int id
+    +str upload_id
+    +int product_id
+    +int vote
+  }
+  class RoomLayout {
+    +int id
+    +str upload_id
+    +dict layout
+  }
+  class Event {
+    +int id
+    +str kind
+    +int product_id
+  }
+  class ImageProcessor {
+    +process(filename, content_type, raw_bytes)
+  }
+  class Room3DService {
+    +suggest_corners(upload_id)
+    +build(upload_id, width, length, height)
+  }
+  class LayoutService {
+    +arrange()
+    +check_fit()
+  }
+  class RecommendationService {
+    +recommend()
+    +remember_room()
+    +similarity_for_room()
+  }
+  ImageProcessor --> RecommendationService
+  ImageProcessor --> Room3DService
+  LayoutService --> Product
+  RecommendationService --> Product
+  Product --> Review
+  Product --> Feedback
+  Product --> Event

@@ -1,18 +1,4 @@
-"""
-ArUco Marker Detector
-─────────────────────
-Reused from the SmartRoomMatch project (MarkerDetector class).
-
-Changes from the original:
-  1. Uses DICT_4X4_50 (same as before — keeps compatibility with the
-     printed marker23.png already in the project).
-  2. Draws bounding-box corners, IDs, and confidence info directly onto
-     the image so the processed output is visually distinct from the
-     original (important for the committee demo — they expect to see
-     markers highlighted).
-  3. Returns a structured `MarkerResult` dataclass instead of a raw dict,
-     so the API route and Gemini service both have typed access.
-"""
+"""ArUco Marker Detector Reused from the SmartRoomMatch project (MarkerDetector class)."""
 
 import logging
 from dataclasses import dataclass, field
@@ -42,12 +28,7 @@ class MarkerResult:
 
 
 class MarkerDetector:
-    """
-    Detects ArUco markers in a room image and draws visual overlays.
-
-    Single responsibility: run detection, draw results, return both
-    the annotated image and a structured MarkerResult — nothing more.
-    """
+    """Detects ArUco markers in a room image and draws visual overlays."""
 
     def __init__(self) -> None:
         self._dictionary = cv2.aruco.getPredefinedDictionary(ARUCO_DICT)
@@ -55,19 +36,7 @@ class MarkerDetector:
         self._detector   = cv2.aruco.ArucoDetector(self._dictionary, self._parameters)
 
     def detect(self, image: np.ndarray) -> tuple[np.ndarray, MarkerResult]:
-        """
-        Parameters
-        ----------
-        image : np.ndarray
-            BGR image (already loaded by the caller via cv2.imread).
-
-        Returns
-        -------
-        annotated : np.ndarray
-            Same image with marker overlays drawn on it.
-        result : MarkerResult
-            Structured detection summary.
-        """
+        """Parameters image : np.ndarray BGR image (already loaded by the caller via cv2.imread)."""
         annotated = image.copy()
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 

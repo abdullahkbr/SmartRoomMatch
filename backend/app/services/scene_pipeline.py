@@ -1,25 +1,4 @@
-"""
-ScenePipeline — 3-step room-scene analysis (Step2 + Step3 run in PARALLEL).
-─────────────────────────────────────────────────────────────────────────────
-Pipeline:
-
-  Step 1 — HuggingFace (vision-language model)            [runs first — solo]
-    Detects all room components (walls, doors, windows, objects,
-    furniture, humans) as structured JSON with pixel-coordinate boxes.
-
-  Step 2 — Groq (text model, spatial reasoning)           ┐ run in PARALLEL
-    Takes Step 1 JSON → blocked_zones + placeable_zones.  │ after Step 1 done
-                                                          │
-  Step 3 — Gemini (vision + text, review/refine)          ┘
-    Reviews Step1+Step2 JSON + image → final items list.
-
-Steps 2 and 3 are independent of each other — both only need the image and
-Step 1 output — so they are fired concurrently with a ThreadPoolExecutor.
-Wall-clock time: step1 + max(step2, step3)  vs  old: step1 + step2 + step3.
-
-Every step is NON-FATAL: on failure a warning is logged and a degraded empty
-result is substituted so the pipeline always completes.
-"""
+"""ScenePipeline — 3-step room-scene analysis (Step2 + Step3 run in PARALLEL)."""
 
 import logging
 import time
@@ -42,10 +21,11 @@ _TYPE_COLOR_HEX = {
 
 
 class ScenePipeline:
-    """
-    Orchestrates Step1(HF) -> [Step2(Groq) || Step3(Gemini)] -> overlay render.
-    Steps 2 and 3 execute concurrently after Step 1 completes.
-    """
+    """Orchestrates Step1(HF) -> [Step2(Groq) || Step3(Gemini)] -> overlay render."""
+
+    # Max wall-clock time to wait for Step2/Step3 before falling back —
+    # Gemini's free tier can silently stall for minutes under rate limiting.
+    STEP_TIMEOUT_SECONDS = 20
 
     def __init__(self, huggingface_service=None, groq_service=None, gemini_service=None) -> None:
         self._hf    = huggingface_service
@@ -55,13 +35,7 @@ class ScenePipeline:
     # ── Public entry point ────────────────────────────────────────────────
 
     def analyze(self, image_path: str, resized_image_path: str) -> dict:
-        """
-        Runs the full pipeline against `resized_image_path` and renders the
-        final overlay onto `image_path`.
-
-        Returns a dict with raw step1/step2/step3 outputs, the merged final
-        items list, and per-step timing info. Never raises.
-        """
+        """Runs the full pipeline against `resized_image_path` and renders the final overlay onto `image_path`."""
         timings: dict[str, float] = {}
         width, height = self._probe_dimensions(resized_image_path)
 
@@ -78,7 +52,7 @@ class ScenePipeline:
         timings["step2_groq_seconds"]   = t2
         timings["step3_gemini_seconds"] = t3
         logger.info(
-            "ScenePipeline Step2=%.2fs || Step3=%.2fs  (parallel wall-clock ≈ %.2fs)",
+            "ScenePipeline Step2=%.2fs || Step3=%.2fs  (parallel wall-clock ~%.2fs)",
             t2, t3, max(t2, t3),
         )
 
@@ -112,16 +86,7 @@ class ScenePipeline:
         width: int,
         height: int,
     ) -> tuple[dict, dict, float, float]:
-        """
-        Fires Step 2 (Groq) and Step 3 (Gemini) concurrently in a 2-thread pool.
-
-        Step 3 (Gemini) is image-grounded — it needs the image and the Step 1
-        entity list, not the Step 2 zone output.  Passing an empty placeholder
-        for step2 to Gemini is a deliberate trade-off: we save the full step2
-        latency from the critical path, and Gemini's visual grounding compensates.
-
-        Returns (step2_result, step3_result, step2_elapsed_s, step3_elapsed_s).
-        """
+        """Fires Step 2 (Groq) and Step 3 (Gemini) concurrently in a 2-thread pool."""
         step2_out: dict = {"blocked_zones": [], "placeable_zones": []}
         step3_out: dict = {}
         t2 = 0.0
@@ -137,21 +102,29 @@ class ScenePipeline:
             # uses image pixels + Step1 entities for its primary reasoning.
             return self._run_step3(image_path, step1, {}, width, height), round(time.perf_counter() - ts, 3)
 
-        with ThreadPoolExecutor(max_workers=2, thread_name_prefix="ai_step") as pool:
-            f2 = pool.submit(_timed_step2)
-            f3 = pool.submit(_timed_step3)
-            # Wait for both to finish (all futures, not just first)
-            futures_wait([f2, f3])
+        pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ai_step")
+        f2 = pool.submit(_timed_step2)
+        f3 = pool.submit(_timed_step3)
+        futures_wait([f2, f3], timeout=self.STEP_TIMEOUT_SECONDS)
+        pool.shutdown(wait=False)
 
-        try:
-            step2_out, t2 = f2.result()
-        except Exception as exc:
-            logger.warning("ScenePipeline Step2 thread raised (non-fatal): %s", exc)
+        if f2.done():
+            try:
+                step2_out, t2 = f2.result()
+            except Exception as exc:
+                logger.warning("ScenePipeline Step2 thread raised (non-fatal): %s", exc)
+        else:
+            t2 = self.STEP_TIMEOUT_SECONDS
+            logger.warning("ScenePipeline Step2 timed out after %ss — using empty result.", self.STEP_TIMEOUT_SECONDS)
 
-        try:
-            step3_out, t3 = f3.result()
-        except Exception as exc:
-            logger.warning("ScenePipeline Step3 thread raised (non-fatal): %s", exc)
+        if f3.done():
+            try:
+                step3_out, t3 = f3.result()
+            except Exception as exc:
+                logger.warning("ScenePipeline Step3 thread raised (non-fatal): %s", exc)
+        else:
+            t3 = self.STEP_TIMEOUT_SECONDS
+            logger.warning("ScenePipeline Step3 timed out after %ss — using empty result.", self.STEP_TIMEOUT_SECONDS)
 
         return step2_out, step3_out, t2, t3
 
@@ -210,11 +183,7 @@ class ScenePipeline:
     # ── Merging ───────────────────────────────────────────────────────────
 
     def _resolve_final_items(self, step1: dict, step2: dict, step3: dict) -> list[dict]:
-        """
-        Prefer Gemini's (Step 3) refined items list.  If Step 3 failed
-        entirely, fall back to a best-effort merge of Step 1 entities and
-        Step 2 zones so the pipeline still produces something renderable.
-        """
+        """Prefer Gemini's (Step 3) refined items list."""
         items = step3.get("items") if step3 else None
         if isinstance(items, list) and items:
             return items

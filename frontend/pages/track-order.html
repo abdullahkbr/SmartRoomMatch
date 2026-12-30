@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Order — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/checkout.css?v=2" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <section class="page-hero">
+      <div class="container">
+        <p class="page-hero__breadcrumb">
+          <a href="../index.html">Home</a> / Track Order
+        </p>
+        <h1>Track Your Order</h1>
+        <p>
+          Enter your order number and the phone number you used at checkout to
+          see your order status.
+        </p>
+      </div>
+    </section>
+
+    <section class="container" style="padding: 2rem 0 4rem">
+      <div class="track-search">
+        <input
+          id="track-order-id"
+          type="text"
+          inputmode="numeric"
+          placeholder="Order number (e.g. 42)"
+        />
+        <input
+          id="track-phone"
+          type="tel"
+          placeholder="Enter your phone number (e.g. 03XXXXXXXXX)"
+        />
+        <button id="track-btn" class="btn btn--primary" type="button">
+          Track
+        </button>
+      </div>
+      <div id="track-results"></div>
+    </section>
+
+    <div id="footer-root"></div>
+
+    <script type="module">
+      import {
+        renderNavbar,
+        initNavbar,
+      } from "../assets/js/components/navbar.js?v=5";
+      import { initTheme } from "../assets/js/utils/theme.js";
+      import { renderFooter } from "../assets/js/components/footer.js";
+      import { trackOrder, rememberOrderPhone, recallOrderPhone, fetchSafepayStatus } from "../assets/js/api/ordersApi.js?v=7";
+      import {
+        createStatusPoller,
+        paymentNotice,
+        paymentText,
+        shouldPoll,
+      } from "../assets/js/utils/trackStatus.js";
+      import { ROUTES } from "../config.js";
+      import { toastError } from "../assets/js/components/toast.js";
+
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar(
+        "",
+        "pages",
+      );
+      document.getElementById("footer-root").innerHTML = renderFooter("pages");
+      initNavbar();
+
+      const orderInput = document.getElementById("track-order-id");
+      const phoneInput = document.getElementById("track-phone");
+      const trackBtn = document.getElementById("track-btn");
+      const results = document.getElementById("track-results");
+
+      function esc(s) {
+        const d = document.createElement("div");
+        d.textContent = String(s ?? "");
+        return d.innerHTML;
+      }
+
+      function payLinkHtml(o) {
+        return o.payment_method === "safepay" && o.payment_status !== "paid" && o.status === "pending"
+          ? ` · <a href="${ROUTES.safepayPayPage(o.id)}">Pay now</a>`
+          : "";
+      }
+
+      function cardHtml(o) {
+        return `
+              <div class="order-card" data-order-card="${esc(o.id)}">
+                <div class="order-card__head">
+                  <strong>Order #${esc(o.id)}</strong>
+                  <span class="order-status order-status--${esc(o.status)}" data-status>${esc(o.status)}</span>
+                </div>
+                <div data-payment>Payment: ${esc(paymentText(o))}${payLinkHtml(o)}</div>
+                <p class="pay-msg" data-notice role="status" hidden></p>
+                ${o.items
+                  .map(
+                    (it) => `
+                  <div class="order-card__item">${esc(it.quantity)} × ${esc(it.name)} — Rs. ${Number(it.price).toLocaleString("en-PK")}</div>
+                `,
+                  )
+                  .join("")}
+                <div class="order-card__total">Total: Rs. ${Number(o.total_amount).toLocaleString("en-PK")}</div>
+                <div><a href="./receipt.html?order=${encodeURIComponent(o.id)}">View receipt</a></div>
+              </div>`;
+      }
+
+      // Refreshes the parts of the card that depend on the payment. Everything
+      // shown comes from the backend's answer; nothing here decides a payment.
+      function updateCard(o, watching) {
+        const card = results.querySelector(`[data-order-card="${CSS.escape(String(o.id))}"]`);
+        if (!card) return;
+        const st = card.querySelector("[data-status]");
+        st.textContent = o.status;
+        st.className = `order-status order-status--${o.status}`;
+        card.querySelector("[data-payment]").innerHTML = `Payment: ${esc(paymentText(o))}${payLinkHtml(o)}`;
+        const notice = paymentNotice(o, { watching });
+        const el = card.querySelector("[data-notice]");
+        el.hidden = !notice;
+        el.textContent = notice ? notice.text : "";
+        el.className = `pay-msg${notice && notice.tone === "error" ? " is-error" : ""}`;
+      }
+
+      let poller = null;
+      function stopWatching() {
+        if (poller) poller.stop();
+        poller = null;
+      }
+      function startWatching(order, phone) {
+        stopWatching();
+        updateCard(order, false);
+        if (!shouldPoll(order)) return;
+        poller = createStatusPoller({
+          order,
+          fetchStatus: () => fetchSafepayStatus(order.id, phone),
+          onUpdate: (o) => updateCard(o, true),
+          onStop: () => {
+            if (poller) updateCard(poller.order, false);
+          },
+        });
+        if (poller.start()) updateCard(order, true);
+      }
+      window.addEventListener("pagehide", stopWatching);
+
+      async function doTrack() {
+        stopWatching();
+        const orderId = orderInput.value.trim().replace(/^#/, "");
+        const phone = phoneInput.value.trim();
+        if (!/^\d{1,10}$/.test(orderId)) {
+          toastError("Enter your order number (digits only).");
+          return;
+        }
+        if (phone.replace(/\D/g, "").length < 10) {
+          toastError("Enter a valid phone number.");
+          return;
+        }
+
+        trackBtn.disabled = true;
+        trackBtn.textContent = "Searching…";
+        results.innerHTML = "";
+
+        try {
+          const orders = [await trackOrder(orderId, phone)];
+          // So "Pay now" on this order does not ask for the phone again
+          // (this tab only; never put in a link).
+          rememberOrderPhone(orders[0].id, phone);
+          {
+            results.innerHTML = orders.map((o) => cardHtml(o)).join("");
+            startWatching(orders[0], phone);
+          }
+        } catch (err) {
+          results.innerHTML = "";
+          toastError(err?.message || "Could not fetch your order.");
+        } finally {
+          trackBtn.disabled = false;
+          trackBtn.textContent = "Track";
+        }
+      }
+
+      trackBtn.addEventListener("click", doTrack);
+      for (const input of [orderInput, phoneInput]) {
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") doTrack();
+        });
+      }
+
+      // Pre-fill from ?order= and ?phone= (right after placing an order)
+      const params = new URLSearchParams(location.search);
+      if (params.get("order")) orderInput.value = params.get("order");
+      if (params.get("phone")) phoneInput.value = params.get("phone");
+      // Coming back from a payment: the phone given at checkout is remembered
+      // by this tab (never put in the address), so the order opens by itself.
+      else if (params.get("order") && recallOrderPhone(params.get("order")))
+        phoneInput.value = recallOrderPhone(params.get("order"));
+      if (params.get("order") && phoneInput.value) doTrack();
+    </script>
+  </body>
+</html>

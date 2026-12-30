@@ -1,0 +1,162 @@
+.zrec {
+  display: grid;
+  gap: 0.75rem;
+}
+.zrec__empty,
+.zrec__msg {
+  color: var(--text-2);
+  font-size: 0.92rem;
+  margin: 0;
+}
+.zrec__msg--error {
+  color: var(--danger);
+}
+
+.zrec__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.zrec__tab {
+  display: grid;
+  gap: 0.1rem;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.zrec__tab small {
+  color: var(--text-2);
+  font-size: 0.75rem;
+}
+.zrec__tab:hover {
+  border-color: var(--accent);
+}
+.zrec__tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.zrec__tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.zrec__tab.is-manual {
+  border-style: dashed;
+}
+.zrec__tab.is-assumed {
+  border-color: #d9b36c;
+}
+
+.zrec__zone {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.zrec__zone p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+.zrec__count {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.zrec__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.zrec__item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.zrec__item img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--surface-sunken);
+}
+.zrec__info {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.zrec__info a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.zrec__info a:hover {
+  text-decoration: underline;
+}
+.zrec__info small {
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.zrec__why {
+  color: var(--success) !important;
+}
+.zrec__badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #f5ecd9;
+  color: #7a5b1f;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.zrec__buy {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: end;
+}
+.zrec__note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 560px) {
+  .zrec__item {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .zrec__item img {
+    width: 52px;
+    height: 52px;
+  }
+  .zrec__buy {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+  }
+  .zrec__buy strong {
+    flex: 1 0 100%;
+  }
+  .zrec__buy .btn {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+}

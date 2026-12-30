@@ -1,0 +1,26 @@
+%% ImageProcessor.process() execution order (backend/app/services/image_processor.py)
+flowchart LR
+  subgraph P1["A. Validation, storage and detection"]
+    direction TB
+    A["raw_bytes from UploadFile"] --> V["1. ImageValidator.validate()<br/>content type, extension,<br/>size, Pillow verify"]
+    V -- "error" --> X(["422 JSON error envelope"])
+    V --> S["2. Save {upload_id}_original.ext<br/>storage/uploads"]
+    S --> D["3. cv2.imdecode, resize to<br/>max width 1280 (INTER_AREA)"]
+    D --> M["4. ArucoDetector.detect()<br/>DICT_4X4_50 corners"]
+    M --> Y["5. ObjectDetector.detect()<br/>YOLOv8n-seg boxes + polygons"]
+    Y --> RA["6. RoomAnalyser.analyse()<br/>floor, walls, windows, doors,<br/>placeable mask, zones"]
+    RA --> PI["8. Save {id}_processed<br/>(annotated overlay)"]
+    PI --> AI["10. ScenePipeline.analyze()<br/>only with API keys, non-fatal"]
+  end
+  subgraph P2["B. Measurement, recommendation and output"]
+    direction TB
+    SP["10b. SceneParser.parse()<br/>SegFormer-B0 ADE20K<br/>standable floor mask"] --> FM["FloorMetrology.analyze_room_space()<br/>marker / contextual / relative"]
+    FM --> CP["Camera pose: marker solvePnP<br/>or assumed (1.5 m, horizon);<br/>lens_hfov_deg (EXIF or 65 deg)"]
+    CP --> FS["free_space.analyse(): metric grid,<br/>distance transform, largest rectangle"]
+    FS --> RC["analyze_room_style() +<br/>RecommendationService.recommend()"]
+    RC --> FIT["annotate_fit() +<br/>free_space.fit_status()"]
+    FIT --> OC["MiDaS depth -> occlusion PNG"]
+    OC --> META["_save_scan_meta():<br/>{id}_free.png, {id}_scan.json"]
+    META --> OUT(["ProcessingResult -> UploadResponse"])
+  end
+  P1 --> P2

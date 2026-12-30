@@ -1,12 +1,4 @@
-"""
-Static product catalog for the 30% milestone.
-
-No MongoDB — the committee confirmed static/hardcoded data is
-acceptable at this stage. MongoDB integration is 60%+ scope.
-
-Products use image paths that map to the frontend's
-/frontend/assets/images/ folder which holds the 480 product images.
-"""
+"""Static product catalog for the 30% milestone."""
 
 from dataclasses import dataclass
 

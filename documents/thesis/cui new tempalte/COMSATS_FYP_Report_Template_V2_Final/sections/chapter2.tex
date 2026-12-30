@@ -1,0 +1,269 @@
+\chapter{Requirement Analysis}\label{ch:req}
+
+This chapter presents the Software Requirements Specification (SRS) of the
+system: its users, use cases, functional and non-functional requirements, and
+external interfaces.
+
+\section{User Classes and Characteristics}\label{sec:userclasses}
+
+\begin{guide}
+Identify the different groups (classes) of users who will use the system and
+describe the characteristics that matter for the design: what they do, how
+often they use the system, their technical skill and the devices they use.
+A worked example is given in Part~A of the \guidebook.
+\end{guide}
+
+Write the user classes and characteristics of your system here.
+
+\section{Use Case Diagram(s)}\label{sec:usecase}
+
+\begin{guide}
+Draw the use case diagram(s) of the system using UML notation: actors outside
+the system boundary (primary actors on the left, secondary actors on the right),
+use cases inside it, and association, \guillemotleft
+include\guillemotright, \guillemotleft extend\guillemotright{} and
+generalization relationships where needed. Then describe each actor and use
+case in text. See the example use case diagram and its notation guide in Part~A of
+the \guidebook. A context diagram of the system (the Level 0 DFD,
+see Part~C of the \guidebook) may also be given here.
+\end{guide}
+
+Insert the use case diagram(s) of your system here and describe the actors and
+use cases shown.
+
+\section{Requirement Identifying Technique}\label{sec:mockup}
+
+\begin{guide}
+In this template, functional requirements are identified using
+\textbf{mockup-based requirement analysis}. You design screen mockups with a
+UI/UX tool such as Figma, Adobe XD or Balsamiq, and then derive the functional
+requirements from the elements and behaviour of each screen. Follow these steps:
+\begin{enumerate}
+  \item Identify the key features and break them down into screens.
+  \item Give each screen a mockup ID (for example M1 for the Login page,
+        M2 for the Dashboard).
+  \item Design the mockup of each screen.
+  \item Mark the interactive elements on each screen (buttons, forms, menus).
+  \item Derive one functional requirement for each feature, describing what the
+        system shall do.
+  \item Record all requirements in the format of \tabref{tab:frformat}
+        (\secref{sec:fr}).
+\end{enumerate}
+A complete worked example (mockups M1 and M2 with the requirements derived
+from them) is given in Part~A of the \guidebook.
+\end{guide}
+
+Describe the technique used to identify the requirements of your system here.
+
+\section{Functional Requirements}\label{sec:fr}
+
+\begin{guide}
+Write each functional requirement at the \emph{feature} level (for example User
+Sign-In, Place Order), not for every single button. Each functional requirement
+must have:
+\begin{itemize}
+  \item a unique identifier (for example FR1.1, FR1.2);
+  \item a clear and testable statement using ``The system shall \ldots'';
+  \item a reference to the mockup screen (and UI element) it was derived from;
+  \item an optional \textbf{business rule}, if a policy, condition or constraint
+        controls the behaviour.
+\end{itemize}
+Business rules explain \emph{why} a requirement behaves in a certain way. They
+are tested later using decision tables (\secref{sec:brtesting}).
+\end{guide}
+
+\begin{table}[H]
+  \centering
+  \caption{Functional requirements}
+  \label{tab:frformat}
+  \begin{tabular}{|L{3.2cm}|L{6.3cm}|L{4.6cm}|}
+    \hline
+    \textbf{Feature (mockup, UI element)} & \textbf{Functional requirement (ID: statement)} & \textbf{Business rule} \\ \hline
+    {[}Feature name] (M1, [element]) & FRx.y: The system shall [expected behaviour]. & [Business rule, if any] \\ \hline
+     & & \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Detailed Use Case}\label{sec:detaileduc}
+
+\begin{guide}
+Write a fully dressed use case for each \emph{main} (non-trivial) use case.
+Trivial use cases such as Login, Logout or Edit Profile do not need one. The
+example in \tabref{tab:uc1} is for the ``Place Order'' use case of the COS.
+\end{guide}
+
+\begin{table}[H]
+  \centering
+  \caption{Detailed use case: Place Order}
+  \label{tab:uc1}
+  \begin{tabular}{|L{4cm}|L{10cm}|}
+    \hline
+    \textbf{Use Case ID} & UC-03 \\ \hline
+    \textbf{Use Case Name} & Place Order \\ \hline
+    \textbf{Actor(s)} & Patron (primary), Payment Gateway (secondary) \\ \hline
+    \textbf{Pre-condition} & The patron is logged in and the menu for today is published. \\ \hline
+    \textbf{Main Success Scenario} & 1. Patron selects items from the menu and adds them to the cart.\newline
+      2. System shows the cart total and available pickup times.\newline
+      3. Patron selects a pickup time and confirms the order.\newline
+      4. System saves the order with status ``Placed'', reduces stock and sends the payment request to the payment gateway.\newline
+      5. Payment gateway approves the payment.\newline
+      6. System marks the order as ``Paid'' and shows the order number. \\ \hline
+    \textbf{Alternate Flow} & 3a. An item sold out: system removes it from the cart and informs the patron.\newline
+      5a. Payment is declined: system cancels the order, restores stock and asks the patron to confirm again with another payment method. \\ \hline
+    \textbf{Post-condition} & The order is saved with status ``Paid'' and appears on the kitchen screen. \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{System Sequence Diagram (Analysis Level)}\label{sec:ssd}
+
+\begin{guide}
+Draw an analysis-level sequence diagram for each main use case. In Pressman's
+classification it is a \textbf{behavioural} requirements model: it shows how the
+system responds to the events sent by its actors. Larman calls this diagram a
+\textbf{system sequence diagram (SSD)}. It treats the
+whole system as \emph{one black box} (a single lifeline named
+\emph{:SystemName}) and shows only the \emph{system events}: the messages the
+actors send to the system, the system's replies, and its calls to external
+systems, in time order. It does not show the internal objects of the system;
+those appear later in the design sequence diagrams of \secref{sec:designmodels}.
+Name each system event as an operation with parameters, for example
+\emph{confirmOrder(pickupTime)}. See the example in Part~A of the
+\guidebook.
+\end{guide}
+
+Insert the system sequence diagram(s) of your main use cases here.
+
+\section{Non-Functional Requirements}\label{sec:nfr}
+
+\begin{guide}
+Non-functional requirements (NFRs) state the quality attributes of the system,
+such as reliability, usability, performance and security. Constraints are
+written in the Limitations/Constraints section and interfaces in
+\secref{sec:interfaces}. Every NFR must be specific, measurable and verifiable,
+using numbers such as percentages, thresholds or time limits. Never write vague
+statements such as ``the system shall be fast''. Summarise all NFRs in a table
+such as \tabref{tab:nfr}.
+\end{guide}
+
+\begin{table}[H]
+  \centering
+  \caption{Non-functional requirements}
+  \label{tab:nfr}
+  \begin{tabular}{|c|L{3cm}|L{9cm}|}
+    \hline
+    \textbf{ID} & \textbf{Category} & \textbf{Requirement} \\ \hline
+    NFR-01 & Performance & \\ \hline
+    NFR-02 & Security & \\ \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Reliability}
+
+\begin{guide}
+State how often the software may fail, usually as mean time between failures
+(MTBF), and define clearly what counts as a failure. Do not confuse reliability
+with availability. Also state the consequences of failure and how failures are
+detected and recovered.
+
+\textbf{Example:} REL-1: No more than one order in 1000 shall be lost or
+duplicated because of a system failure.
+\end{guide}
+
+Write the reliability requirements here.
+
+\subsection{Usability}
+
+\begin{guide}
+State requirements for ease of learning, ease of use, error avoidance and
+recovery, efficiency of interaction and accessibility.
+
+\textbf{Example:} USE-1: A patron shall be able to repeat a previous order with
+a single tap.
+\end{guide}
+
+Write the usability requirements here.
+
+\subsection{Performance}
+
+\begin{guide}
+State measurable performance targets for system operations, such as response
+time, throughput and the number of concurrent users.
+
+\textbf{Example:} PER-1: 95\% of menu pages shall load completely within 3
+seconds over a 10 Mbps or faster connection.
+\end{guide}
+
+Write the performance requirements here.
+
+\subsection{Security}
+
+\begin{guide}
+State requirements for protecting the system and its data. Describe
+\emph{what} must be protected and from whom, not the solution (for example, do
+not write ``use passwords'').
+
+\textbf{Example:} SEC-1: Only users with the Menu Manager role shall be able to
+change menu prices.
+\end{guide}
+
+Write the security requirements here.
+
+\section{External Interface Requirements}\label{sec:interfaces}
+
+\begin{guide}
+Describe how the system communicates with users, other software and hardware.
+For a large system you may refer to a separate interface specification.
+\end{guide}
+
+Write an introduction to the external interface requirements here.
+
+\subsection{User Interface Requirements}
+
+\begin{guide}
+Describe the logical characteristics of the user interface, for example:
+\begin{itemize}
+  \item GUI standards or style guides to be followed;
+  \item fonts, icons, button labels, colour scheme and standard controls;
+  \item screen size or resolution constraints;
+  \item buttons or links shown on every screen (for example Help);
+  \item shortcut keys and message display conventions;
+  \item support for localisation and for visually impaired users.
+\end{itemize}
+Screen mockups help communicate requirements, but state clearly that they are
+not the final screen designs.
+\end{guide}
+
+Write the user interface requirements here.
+
+\subsection{Software Interfaces}
+
+\begin{guide}
+Describe connections to other software components (with name and version):
+databases, operating systems, libraries, web services and other applications.
+
+\textbf{Example:} SI-1: The COS shall send the quantity of each ordered item to
+the Cafeteria Inventory System through its REST API.
+\end{guide}
+
+Write the software interface requirements here.
+
+\subsection{Hardware Interfaces}
+
+\begin{guide}
+Describe each interface between the software and hardware, if any: supported
+devices, data and control interactions, and communication protocols.
+\end{guide}
+
+Write the hardware interface requirements here.
+
+\subsection{Communications Interfaces}
+
+\begin{guide}
+State requirements for communication functions such as e-mail, SMS, push
+notifications, network protocols and electronic forms.
+
+\textbf{Example:} CI-1: The COS shall send a push notification to the patron
+when the order status changes to ``Ready for pickup''.
+\end{guide}
+
+Write the communications interface requirements here.

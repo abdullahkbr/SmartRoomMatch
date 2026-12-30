@@ -1,0 +1,162 @@
+\chapter{Introduction and Problem Definition}\label{ch:intro}
+
+This chapter explains what the project is about, which problem it tries to solve and how the work was done. It covers the vision, the objectives, the scope and its limits, the modules, the related work, the tools and the way of working.
+
+\section{Overview of the Project}\label{sec:overview}
+
+The final year project \emph{Augmented Reality Based E-Commerce Platform for Furniture} is a furniture store that starts from the customer's room. The application is called RoomFit. It has everything a normal online store has, such as a catalogue, filters, a cart, ordering and order tracking, and it adds a room analysis service on top. The customer uploads a photograph of a room, the system analyses it, and the furniture that suits the room is picked out of the catalogue.
+
+RoomFit is a layered web application. The pages are written in HTML, CSS and JavaScript, the services in FastAPI~\cite{fastapi}, and the data lives in a PostgreSQL database~\cite{postgresql} that is reached through the SQLAlchemy mapper~\cite{sqlalchemy}. The room analysis uses OpenCV, ArUco markers for scale, YOLOv8 for the furniture that is already in the room, and a SegFormer network that labels the floor, the walls, the windows and the doors. A classical OpenCV analyser takes over where the network has no answer. The recommendation engine ranks the products by how similar their CLIP embeddings are to the room photograph and keeps only the products that fit on the empty floor. Customers pay on delivery or online through Safepay~\cite{safepay}.
+
+The rest of the report is organised in the usual order. \chapref{ch:req} presents the requirements, \chapref{ch:design} the design, \chapref{ch:impl} the implementation, \chapref{ch:testing} the testing and \chapref{ch:conclusion} the conclusion. The references are listed in Chapter 7.
+
+\section{Vision Statement}\label{sec:vision}
+
+We want a person who is furnishing a room to be able to photograph it, see on one screen which furniture suits its size, colours and free floor, and buy that furniture with confidence. This is a decision people normally make in a showroom with a tape measure. RoomFit tries to make it possible from home, inside the shopping process and not in a separate tool.
+
+\section{Project Background}\label{sec:background}
+
+Furniture is hard to buy online. The customer has to guess whether a sofa or a bed will fit the space and whether its colour and style will go with the room. Product photographs rarely answer these questions, and a wrong purchase is expensive to send back because furniture is big and heavy. Many people therefore still go to showrooms, although online shopping is faster and offers more choice.
+
+Computer vision and augmented reality can reduce this doubt. Vision methods can find walls, floors, windows, doors and furniture in a photograph. A marker of known size, such as an ArUco marker, gives a scale from which real dimensions can be estimated from a single image~\cite{aruco2014}. Image embedding models such as CLIP can tell how similar two images look~\cite{clip2021}, and large language models can describe a scene~\cite{gemini}.
+
+RoomFit uses these methods to connect the room of the customer with the catalogue of the store. Cash on delivery is very common in Pakistan, so the platform offers it first and offers the Safepay online payment~\cite{safepay} for customers who want to pay at once. It runs in a modern browser and needs no installation.
+
+\section{Problem Statement}\label{sec:problem}
+
+Customers who buy furniture online cannot easily tell whether a product matches the size, style and colours of their room. Online stores show photographs and text, so the customer decides without any reference to the real space. The result is wrong purchases, returns and unhappy customers, and a preference for physical shops. On top of that, the customer must browse a large catalogue by hand to find pieces that might suit the room.
+
+What is needed is a web platform that takes a photograph of the room, understands it, and recommends products that look right and also fit. It must still be a complete store, from filtering to ordering, payment and tracking.
+
+\section{Current System}\label{sec:current}
+
+Today a customer chooses furniture from photographs, written dimensions and reviews, and compares the dimensions with a hand measurement of the room. The result depends on how careful the customer is, it takes time, and it gives no help with colour and style. IKEA, Wayfair and Houzz offer augmented reality views that place a three-dimensional model of a chosen product in a live camera image~\cite{ikea,wayfair,houzz}. Such views help with one product, but they do not search the catalogue for products that suit the room, and each is limited to the catalogue of its own retailer.
+
+Interior design applications and showroom consultations can suggest furniture, but they depend on a designer or on typing in the room dimensions, and they are not connected to a store. Small local retailers usually offer nothing of this kind, and their customers buy from photographs.
+
+\section{Problem Solution}\label{sec:solution}
+
+RoomFit turns the photograph into data that drives the choice of products. The system validates the photograph, finds the markers, the furniture, the floor, the walls, the windows and the doors, and measures the free floor. It then ranks the catalogue by visual similarity to the room, applies the filters of the customer and checks every product against every empty space. The customer only sees products that match and fit, can place them in a three-dimensional model of the room, and can buy them in the same application.
+
+\section{Objectives of the Proposed System}\label{sec:objectives}
+
+The project has seven objectives, from the store itself to the verification of the system. \chapref{ch:conclusion} compares them with what was achieved.
+
+\begin{itemize}[nosep]
+  \item To provide a web store with a searchable and filterable catalogue, product pages, a cart, guest checkout, discount codes, order tracking and receipts.
+  \item To analyse one room photograph and detect the floor, the walls, the windows, the doors and the furniture that is already there.
+  \item To measure the free floor and divide it into empty spaces where furniture can stand.
+  \item To recommend products that match the room visually and physically fit an empty space.
+  \item To show the room and the suggested furniture in an interactive three-dimensional view built from the photograph.
+  \item To support payment on delivery and online, and keep the stock and order records consistent.
+  \item To verify the system with automated backend and frontend tests.
+\end{itemize}
+
+\section{Scope}\label{sec:scope}
+
+The project covers the customer store, the room analysis and recommendation services, the photograph-based three-dimensional room, ordering and payment, and a small administration area for products, orders, reviews and statistics. Customers are guests. There are no customer accounts, and an order is identified by its number together with the phone number given at checkout. The catalogue has 293 products with three-dimensional models in seven room categories. The system runs in current versions of Chrome, Firefox, Edge and Safari, on a PostgreSQL 18 database and on a computer with a CPU only.
+
+\subsection{Limitations and Constraints}\label{sec:limits}
+
+These limits apply to the delivered system, so the results of the next chapters should be read with them in mind.
+
+\begin{itemize}[nosep]
+  \item The three-dimensional view is built from one photograph. A live camera augmented reality mode is not implemented.
+  \item Sizes are metric only when a printed ArUco marker is in the photograph or the customer enters the room size. Otherwise they are estimates and are labelled as estimates.
+  \item Detection depends on the photograph. Dim light, mirrors, glass doors, wall panelling and plain empty floors can be detected wrongly, as \chapref{ch:testing} shows.
+  \item Safepay was verified with its sandbox and with a simulated gateway in the tests. No real payment was made.
+  \item The optional cloud language models (Hugging Face, Groq and Gemini) are in the code but switched off unless a key is set, and none of the reported results needs them.
+\end{itemize}
+
+\section{Modules}\label{sec:modules}
+
+The system is split into the modules of \tabref{tab:modules} (Modules of the system), each with its main functions.
+
+\begin{longtable}{|L{3.52cm}|L{11.28cm}|}
+\caption{Modules of the system}\label{tab:modules}\\ \hline
+\textbf{Module} & \textbf{Main functions} \\ \hline \endfirsthead
+\hline \textbf{Module} & \textbf{Main functions} \\ \hline \endhead
+Catalogue and product details & Browsing, live search, filters by room, price, colour, style and material, product pages with dimensions, stock and reviews, and a favourites list. \\ \hline
+Room scanner and analysis & Photograph validation, progress reporting, marker, object and scene detection, floor measurement and empty spaces. \\ \hline
+Recommendation and fit checking & CLIP ranking, colour, lighting and size scoring, customer filters, stock and per-space fit checks. \\ \hline
+Three-dimensional room and layout & Room reconstruction at the entered size, textured walls and floor, automatic arrangement, drag, turn, replace and remove. \\ \hline
+Cart, checkout and orders & Browser cart with quantities, guest checkout, discount codes, stock control and order records. \\ \hline
+Payment & Cash on delivery and the Safepay hosted checkout with signed result verification. \\ \hline
+Order tracking and receipts & Order status by order number and phone number, receipt page, e-mail notifications. \\ \hline
+Reviews and feedback & Product ratings and comments, and good or bad votes on recommendations. \\ \hline
+Administration & Password login, product and stock management, order and payment handling, review moderation and statistics. \\ \hline
+\end{longtable}
+
+\section{Deliverables}\label{sec:deliverables}
+
+The deliverables are the responsive web application, the FastAPI backend with the room analysis and recommendation services, the PostgreSQL database, the catalogue of 293 products with images and three-dimensional models, the two payment options, the automated test suites, and the documentation, which is the Software Requirements Specification, the Software Design Description and this report.
+
+\section{Related System Analysis and Literature Review}\label{sec:literature}
+
+This section looks at the techniques and the existing systems on which the project builds, and at how RoomFit differs from them.
+
+\subsection{Literature Review}\label{sec:litreview}
+
+Several large retailers have added augmented reality in recent years. IKEA, Wayfair and Houzz let customers place a three-dimensional model of a product in a live camera view of the room~\cite{ikea,wayfair,houzz}. That helps to judge a product that was already chosen. It does not help to decide which product to choose, and it works with the catalogue of one retailer only.
+
+Object detection is the usual way to understand a picture of a room. The YOLO family of detectors finds objects in one pass of the network~\cite{yolo2016}, and Ultralytics provides a segmentation variant that also returns the outline of each object~\cite{ultralytics}. Fiducial markers are another well-known tool. ArUco markers are square binary patterns that can be found reliably even when partly hidden, and their corners give scale and position~\cite{aruco2014}. OpenCV supplies the image processing functions and the ArUco detector~\cite{opencv}.
+
+Recommender systems reduce the effort of finding suitable products. A content-based recommender compares the attributes of the items with a profile, which here is the room image, and ranks them by a similarity score~\cite{recsys2015}. CLIP learns a shared space for images and text from a huge set of image and caption pairs, so that similar-looking images get nearby vectors~\cite{clip2021}. ResNet networks can be fine-tuned on a small image set to classify new images~\cite{resnet2016}, and multimodal language models offered by Hugging Face, Groq and Google Gemini can describe a scene~\cite{huggingface,groq,gemini}; RoomFit supports them only as an option. Semantic segmentation networks such as SegFormer, trained on the ADE20K dataset, label every pixel with one of 150 classes that include floor, wall, window and door~\cite{segformer2021,ade20k2017}. This is the method that RoomFit uses to understand the room.
+
+\subsection{Related System Analysis}\label{sec:related}
+
+The techniques needed for room-aware furniture recommendation already exist, but they are normally used apart from each other. Retail augmented reality shows a product that the customer has already picked, while detectors and marker readers only produce raw labels and measurements. \tabref{tab:related} (Comparison of RoomFit with retail augmented reality systems) compares RoomFit with the retail systems that were reviewed.
+
+\begin{longtable}{|L{5.02cm}|L{3.07cm}|L{6.26cm}|}
+\caption{Comparison of RoomFit with retail augmented reality systems}\label{tab:related}\\ \hline
+\textbf{Capability} & \textbf{IKEA, Wayfair, Houzz} & \textbf{RoomFit} \\ \hline \endfirsthead
+\hline \textbf{Capability} & \textbf{IKEA, Wayfair, Houzz} & \textbf{RoomFit} \\ \hline \endhead
+Starts from the customer's room & No, the customer chooses a product first. & Yes, the room photograph drives the selection. \\ \hline
+Searches the whole catalogue for suitable products & No. & Yes, by visual similarity, filters and fit. \\ \hline
+Checks that a product fits the free floor & Visual judgement only. & Yes, for every empty space, with door swings and walking space. \\ \hline
+Uses a live camera view & Yes. & No, a three-dimensional room is built from one photograph. \\ \hline
+Complete store with checkout in the same application & Yes, for one retailer. & Yes, as a guest store with cash on delivery and Safepay. \\ \hline
+\end{longtable}
+
+Unlike the retail applications, RoomFit starts from the room and not from the product, and it comes with a full shopping workflow. Its weak point in the comparison is the missing live camera view, which is left for future work.
+
+\section{Tools and Technologies}\label{sec:tools}
+
+\tabref{tab:tools} (Tools and technologies) lists what was used to build the system.
+
+\begin{longtable}{|L{2.13cm}|L{4.46cm}|L{7.77cm}|}
+\caption{Tools and technologies}\label{tab:tools}\\ \hline
+\textbf{Area} & \textbf{Technology} & \textbf{Use in the project} \\ \hline \endfirsthead
+\hline \textbf{Area} & \textbf{Technology} & \textbf{Use in the project} \\ \hline \endhead
+Backend & Python 3.12, FastAPI, Uvicorn & REST interface and application services. \\ \hline
+Database & PostgreSQL, SQLAlchemy, psycopg2 & Persistent records, row locks for stock, and the object relational mapping. \\ \hline
+Frontend & HTML5, CSS3, JavaScript modules & Store, scanner, checkout, tracking and administration pages without a framework. \\ \hline
+3D & Three.js, model-viewer & Textured room viewer, layout editor and product models in GLB format. \\ \hline
+Computer vision & OpenCV, ArUco & Image processing, marker detection and the classical room analyser. \\ \hline
+Object detection & Ultralytics YOLOv8n-seg & Furniture that is already in the room, with outlines. \\ \hline
+Scene segmentation & SegFormer-B0 on ADE20K (Transformers, PyTorch) & Floor, wall, window, door and furniture labels for each pixel. \\ \hline
+Recommendation & OpenCLIP ViT-B/32 & Image embeddings of the room and of the catalogue. \\ \hline
+Payment & Safepay hosted checkout, SMTP & Online payment and order e-mails. \\ \hline
+Testing & pytest, Node.js test runner, Playwright & Backend tests, frontend tests and browser checks. \\ \hline
+Version control & Git and GitHub & Source control. \\ \hline
+\end{longtable}
+
+\section{Methodology and Software Lifecycle for This Project}\label{sec:method}
+
+The project followed an iterative and incremental life cycle with four iterations that delivered 10, 30, 60 and 100 percent of the work. The first iteration produced the feasibility report and the dataset. The second produced the requirements specification, the design description and the first modules, which were the store, the photograph upload, the image processing and a first AI room description. The third added the database, ordering and recommendation, and the last completed the three-dimensional room, discount codes, favourites and receipts together with the documentation and the tests. This report describes the finished system.
+
+The design is object-oriented and layered. The requirements are captured with use cases, and the design is documented with UML diagrams, data flow diagrams and a data dictionary~\cite{uml2005}.
+
+\subsection{Rationale behind Selected Methodology}\label{sec:rationale}
+
+An iterative life cycle suited the project because it consists of loosely coupled modules, such as the catalogue, the room analysis, the recommendation, ordering and payment. Each module could be built, shown to the supervisor and corrected in its own iteration, so problems came up early~\cite{sommerville2015}. This mattered most for the room analysis, whose behaviour could only be understood by trying real photographs. It also made it easy to change course, for example when the database was moved from MongoDB to PostgreSQL.
+
+Object-oriented design fitted the problem because the domain has clear entities such as products, room images, carts, orders and payments. A layered architecture keeps each layer easy to test and to change on its own.
+
+\section{Project Contribution}\label{sec:contribution}
+
+The contribution of the project is a complete store in which the room, and not the product, is the starting point. Four parts go beyond a simple combination of libraries. The room photograph is parsed with a segmentation network, and its labels drive both the overlay and the measurements, with the classical detectors as a fallback and an estimated floor that is always marked as an estimate. The free floor is divided into empty spaces, and each candidate product is checked against each space with the walls, door swings, windows and walking space taken into account. A three-dimensional room of the size the customer entered is rebuilt from the same photograph and can be furnished automatically or by hand. Finally, the store functions, which are the stock control, the discount codes, the payment verification and the order expiry, are covered by automated tests.
+
+\section{Relevance to Course Modules}\label{sec:relevance}
+
+The project draws on several courses of the degree. Software Engineering, Requirements Engineering and Software Design and Architecture were used for the use cases, the layered architecture and the UML and data flow diagrams. Database Systems was used for the data model. Web Technologies and Object-Oriented Programming were used for the interface and the backend. Artificial Intelligence and Computer Vision were used for the room analysis and the recommendation, and Human Computer Interaction guided the responsive interface.

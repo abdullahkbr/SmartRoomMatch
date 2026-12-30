@@ -1,10 +1,4 @@
-"""
-Overlay Renderer — draws the final ScenePipeline items list onto an image.
-
-Colours reuse the BGR conventions already established in room_analyser.py
-(walls=blue, doors=orange, windows=cyan, blocked=red, placeable=green) with
-an added purple for generic "furniture" items detected by the new pipeline.
-"""
+"""Overlay Renderer — draws the final ScenePipeline items list onto an image."""
 
 import logging
 
@@ -45,13 +39,7 @@ def _hex_to_bgr(hex_colour: str):
 
 
 def draw_overlay(image_path: str, items: list[dict], output_path: str) -> None:
-    """
-    Draws bounding boxes + labels for each item onto the image at
-    `image_path` and writes the result to `output_path`.
-
-    Non-fatal: logs a warning and leaves `output_path` unwritten if the
-    source image can't be read or an item is malformed — never raises.
-    """
+    """Draws bounding boxes + labels for each item onto the image at `image_path` and writes the result to `output_path`."""
     try:
         image = cv2.imread(image_path)
         if image is None:

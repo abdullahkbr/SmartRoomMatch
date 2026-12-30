@@ -1,6 +1,3 @@
-// Lightweight scroll-reveal utility — no external dependency.
-// Finds all elements with [data-reveal] and adds .is-visible when they
-// enter the viewport. Supports data-reveal-delay (ms) for stagger.
 export function initScrollReveal(root = document) {
   const els = root.querySelectorAll("[data-reveal]:not(.is-visible)");
   if (!els.length) return;

@@ -1,0 +1,136 @@
+\chapter{Design and Architecture}\label{ch:design}
+
+This chapter presents the Software Design Description (SDD) of the system: its
+conceptual architecture, architecture style, data design and design models.
+
+\begin{guide}
+Present the design models in Pressman's order: the scenario-based models and
+the analysis-level system sequence diagram are already in \chapref{ch:req};
+here give the \textbf{class-based} models
+(\secref{sec:datarep}), then the \textbf{functional} models
+(\secref{sec:process}), then the \textbf{behavioural} models
+(\secref{sec:designmodels}).
+\end{guide}
+
+\section{System Architecture}\label{sec:arch}
+
+\begin{guide}
+Present the \textbf{conceptual (external) architecture} of the system: a
+big-picture diagram that shows the main components, where each module runs,
+the technologies used and how data and control flow between components. It
+helps any stakeholder understand how the whole system works.
+\begin{itemize}
+  \item Draw the diagram with a tool such as draw.io or Lucidchart.
+  \item Show components such as the front end (web/mobile app), back-end
+        services/API, database, authentication, admin panel, external APIs and
+        security services.
+  \item Label every component and show the flow of data/control with arrows.
+  \item Explain the responsibility of each component, how components
+        communicate, and the technologies and security mechanisms used, as in
+        \tabref{tab:archtech}.
+\end{itemize}
+A complete example of a conceptual architecture is given in Part~B of the
+\guidebook. For
+more detail, see the architectural design chapters of Pressman and
+Maxim \cite{pressman2020} and Sommerville \cite{sommerville2016}.
+\end{guide}
+
+Insert the architecture diagram of your system here and describe each component.
+
+\begin{table}[H]
+  \centering
+  \caption{Technologies, components and security mechanisms used in the system architecture}
+  \label{tab:archtech}
+  \begin{tabular}{|L{2.6cm}|L{3.8cm}|L{3.4cm}|L{3.8cm}|}
+    \hline
+    \textbf{Component} & \textbf{Description} & \textbf{Technology used} & \textbf{Security mechanism} \\ \hline
+    Mobile app & User-facing interface & Flutter & TLS, input validation \\ \hline
+    Back-end API & Business logic and communication & Node.js & Token-based (JWT) authentication \\ \hline
+    Database & Data storage & Firebase Firestore & Role-based access rules \\ \hline
+    Admin panel & Management interface & React & Admin login with two-factor authentication \\ \hline
+    Payment gateway & Online payment & Stripe (sandbox) & Tokenised card data \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Architecture Style/Pattern}\label{sec:archstyle}
+
+\begin{guide}
+After the conceptual architecture, describe the \textbf{internal} architecture
+style used to divide the software into logical parts:
+\begin{itemize}
+  \item Name the style: layered, MVC, client--server, microservices, etc.
+  \item Justify why this style suits your system and its quality attributes.
+  \item Draw a diagram that maps your components to the style.
+  \item Describe how the components interact.
+\end{itemize}
+An example of a layered architecture is given in Part~B of the
+\guidebook. Also give a UML \textbf{package diagram} that shows how
+the source code is organised into packages and which packages depend on which
+(example also in Part~B).
+\end{guide}
+
+Write the architecture style of your system here.
+
+\section{Data Representation [Diagram + Description]}\label{sec:datarep}
+
+\begin{guide}
+Explain how the information domain of your system is turned into data
+structures: the main entities, how they are stored, processed and organised,
+and the databases or files used. Present the class diagram and the data model
+of the database, each with a description, and a data dictionary:
+\begin{itemize}
+  \item \textbf{Relational database} (MySQL, PostgreSQL, SQL Server, SQLite):
+        draw a \textbf{data model diagram (relational)} in crow's foot
+        notation: each table with its primary key, foreign keys and the data
+        type of every column.
+  \item \textbf{NoSQL database} (MongoDB, Firebase Firestore):
+        draw a \textbf{data model diagram (document based)}: each collection
+        with its fields and data types, embedded objects and arrays, and
+        references between collections. Give one sample document in JSON, and
+        explain which data is embedded and which is referenced.
+\end{itemize}
+Examples of the class diagram and of both data model diagrams are given in
+Part~C of the \guidebook.
+\end{guide}
+
+Present the class diagram and the data model diagram of your system here.
+
+\section{Process Flow/Representation}\label{sec:process}
+
+\begin{guide}
+Present the process models of the system with descriptions. Choose them
+according to your development approach:
+\begin{itemize}
+  \item \textbf{Object-oriented approach:} activity diagrams for core
+        workflows. Activity diagrams are \emph{not} required for trivial use
+        cases such as Login, Logout, Edit Profile or View Profile.
+  \item \textbf{Procedural (structured) approach:} activity diagrams and data
+        flow diagrams. DFDs must be levelled to 2--3 levels (Level~0 or
+        context diagram, Level~1, Level~2), must be balanced between levels,
+        and must show all processes, external entities and data stores.
+\end{itemize}
+Examples of an activity diagram and of Level~0 to Level~2 DFDs are given
+in Part~C of the \guidebook.
+\end{guide}
+
+Present the activity diagrams or DFDs of your system here.
+
+\section{Design Models [along with descriptions]}\label{sec:designmodels}
+
+\begin{guide}
+Present the remaining design models of the system. For each model, explain its
+purpose, what it represents and its key elements, so the reader can understand
+it without help. Focus on core workflows and critical processes, not trivial
+operations.
+\begin{itemize}
+  \item \textbf{Sequence diagrams} for the main use cases (not required for
+        trivial use cases such as Login or Edit Profile).
+  \item \textbf{State machine diagrams} for objects with important states, or
+        for projects with event handling and background processes.
+\end{itemize}
+Examples of a sequence diagram and a state machine diagram are given in
+Part~C of the \guidebook.
+\end{guide}
+
+Present the sequence diagrams, state diagrams and other design models of your
+system here.

@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant SP as scannerPage.js
+  participant API as apiClient.apiUpload (XHR)
+  participant UP as api/upload.py
+  participant PR as scan_progress
+  participant IP as ImageProcessor.process
+  U->>SP: Click "Analyse my room"
+  SP->>SP: progressId = crypto.randomUUID()
+  SP->>API: uploadImage(file, category, filters, {progressId})
+  API->>UP: POST /api/upload (multipart FormData)
+  UP->>PR: set(id, "queued")
+  loop every 700 ms
+    SP->>UP: GET /api/upload/progress/{id}
+    UP-->>SP: {stage, stages, done, failed}
+  end
+  UP->>IP: run_in_threadpool(_process_one_at_a_time) under _SCAN_LOCK
+  IP->>PR: on_stage validating / detecting / mapping / recommending
+  IP-->>UP: ProcessingResult
+  UP->>PR: set(id, "finishing") then "done"
+  UP-->>API: 200 UploadResponse JSON
+  API-->>SP: resolved result
+  SP->>SP: _renderResults(), progress 100%
+  SP->>U: Results + 3D room section

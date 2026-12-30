@@ -1,4 +1,9 @@
-# SmartRoomMatch — 30% Milestone
+# RoomFit (formerly SmartRoomMatch)
+
+Official FYP title: *Augmented Reality Integrated E-Commerce Platform for Furniture*.
+The sections below are the original 30% milestone notes, kept for the record.
+
+## 30% Milestone notes
 
 **FYP | COMSATS University Islamabad, Abbottabad Campus**
 **Supervisor: Ms. Hifza Ali | Submission: July 13, 2026**
@@ -21,55 +26,46 @@
 ## Project Structure
 
 ```
-fyp_30/
-├── backend/
+SmartRoomMatch/
+├── README.md
+├── backend/                     # FastAPI server (Python)
 │   ├── app/
-│   │   ├── api/
-│   │   │   ├── products.py       # GET /api/products (static catalog)
-│   │   │   └── upload.py         # POST /api/upload (full pipeline)
-│   │   ├── core/
-│   │   │   ├── exceptions.py     # Typed exception hierarchy
-│   │   │   └── error_handlers.py # Converts exceptions → JSON responses
-│   │   ├── data/
-│   │   │   └── catalog.py        # 17 static products, 5 categories
-│   │   ├── services/
-│   │   │   ├── image_validator.py  # Format, size, integrity checks
-│   │   │   ├── marker_detector.py  # ArUco detection + visual overlay
-│   │   │   ├── image_processor.py  # Pipeline orchestrator
-│   │   │   └── gemini_service.py   # Minimal room description
-│   │   ├── config.py             # Pydantic-settings config
-│   │   └── main.py               # FastAPI app factory
-│   ├── storage/
-│   │   ├── uploads/              # Original images saved here
-│   │   └── processed/            # OpenCV + ArUco annotated images
-│   ├── tests/
-│   │   └── test_30_percent.py    # 18 unit tests (all passing)
-│   ├── .env.example
-│   ├── requirements.txt
-│   ├── pytest.ini
-│   └── start.bat                 # Windows one-click start
-│
-└── frontend/
-    ├── index.html                # Store (home page)
-    ├── pages/
-    │   └── scanner.html          # Room Scanner page
-    ├── assets/
-    │   ├── css/
-    │   │   ├── main.css          # Shared: tokens, navbar, buttons
-    │   │   ├── store.css         # Store-specific styles
-    │   │   └── scanner.css       # Scanner-specific styles
-    │   └── js/
-    │       ├── api/
-    │       │   ├── apiClient.js  # Fetch wrapper + ApiError
-    │       │   ├── productsApi.js
-    │       │   └── uploadApi.js
-    │       ├── components/
-    │       │   ├── toast.js      # Notification toasts
-    │       │   └── productCard.js
-    │       └── pages/
-    │           ├── storePage.js  # Category tabs + product grid
-    │           └── scannerPage.js # Upload + analysis results
-    └── config.js                 # API_BASE_URL (single source of truth)
+│   │   ├── main.py              # App factory / entry point
+│   │   ├── config.py            # Settings (.env)
+│   │   ├── api/                 # HTTP routes: products, upload, classify, orders, reviews, feedback, admin, events
+│   │   ├── services/            # Business logic: AI ensemble, CLIP, detection, recommendations, mailer,
+│   │   │                        #   3D room reconstruction (room_3d_service), auto-arrange (layout_service)
+│   │   ├── cv/                  # Computer vision: camera pose, depth, free space, metrology, scene parse, GLB, zones
+│   │   ├── db/                  # PostgreSQL models, session, seed
+│   │   ├── data/                # Static catalog, colours, furniture types
+│   │   ├── security/            # Admin auth
+│   │   └── core/                # Exceptions + error handlers
+│   ├── tests/                   # Real pytest unit tests (run: pytest)
+│   ├── scripts/                 # Maintenance tools (build catalog, thumbnails, stock, metrology check)
+│   │   └── debug/               # One-off debugging scripts (not tests) - run from backend/
+│   ├── storage/                 # Runtime data: uploads, processed, cutouts, products, trained_model
+│   ├── logs/
+│   ├── requirements.txt, pytest.ini, .env.example, start.bat
+│   └── yolov8n*.pt              # YOLO weights
+├── frontend/                    # Static site (HTML/CSS/JS)
+│   ├── index.html               # Store home page
+│   ├── config.js                # API_BASE_URL
+│   ├── dev_server.py
+│   ├── pages/                   # about, admin, checkout, product-detail, products, scanner, room-view (3D), track-order
+│   ├── assets/
+│   │   ├── css/                 # One stylesheet per page + main.css
+│   │   ├── js/                  # api/, components/, pages/, utils/
+│   │   ├── images/              # beds, sofas, tables, icons, team
+│   │   ├── models/              # 3D .glb models by category
+│   │   ├── thumbnails/          # Rendered thumbnails by category
+│   │   └── hero/
+│   └── tools/                   # Thumbnail render harness
+├── backend/tools/gltf/          # glTF validator used by scripts/abo_pipeline.py (npm install)
+└── documents/                   # Academic and supporting files (not used at runtime)
+    ├── thesis/                  # Thesis, SRS/SDD, LaTeX project, COMSATS template
+    ├── presentations/           # FYP presentations and deck builder
+    ├── diagrams/                # UML / architecture / ER diagrams and their sources
+    └── guidance_notes/          # Committee guides, audits, developer notes
 ```
 
 ---
@@ -129,6 +125,14 @@ Open http://localhost:5500 in your browser.
 | `POST` | `/api/upload` | Upload room image → validate → process → detect markers |
 | `GET` | `/uploads/{filename}` | Serve original uploaded image |
 | `GET` | `/processed/{filename}` | Serve processed/annotated image |
+| `GET` | `/api/room3d/suggest/{upload_id}` | Pre-filled far-wall corners + vanishing point for the 3D room picker |
+| `POST` | `/api/room3d` | Build the textured 3D room at real size (W×L×H in ft or m + far-wall corners) |
+| `POST` | `/api/layout/auto` | Auto-arrange catalog furniture that fits each empty zone |
+| `POST` | `/api/layout/{upload_id}` | Save the shopper's edited 3D layout |
+| `GET` | `/api/layout/{upload_id}` | Load a saved 3D layout |
+
+The 3D room view, multi-zone detection and layout editor are documented in
+`documents/guidance_notes/understand the project/ROOM_3D_LAYOUT.md` (coordinate convention, algorithms, limitations).
 
 ### POST /api/upload — Response Example
 
@@ -212,3 +216,23 @@ python generate_marker.py
 ```
 
 Print the generated `marker23.png`, place it visibly in the room photo, then upload.
+
+---
+
+## 3D models (.glb) are not in this repository
+
+The furniture 3D models (`.glb` files, about 7 GB in total, 445 files) are excluded by `.gitignore`
+because a repository this large cannot be pushed to GitHub in one go. Everything else (backend,
+website, mobile app, thesis documents) is included.
+
+- **Where they live:** `frontend/assets/models/`, `frontend/assets/models-abo/` and the product
+  folders under `frontend/assets/images/` (for example `images/v2/tables/`).
+- **Where to get them:** the original project repository (`AIZAZULLAH10/fyp-for-me`, branch
+  `feature/3d-room-layout`) still contains them. Clone it, or copy the same folders from the project
+  backup, and keep the same folder names. Note that `models/` and `images/v2/` may be left out of a
+  clone by a sparse checkout, so check them with `git sparse-checkout list`.
+- **Without them:** the website and the mobile app still run. Product photos that are plain images
+  are included. Where a model is missing, the 3D room view shows a size box for that piece instead
+  of the real furniture model. The mobile app also shows size boxes for any model over 12 MB.
+- **Adding models back:** put the `.glb` files into the folders above. Git ignores them, so they
+  will not appear as changes.

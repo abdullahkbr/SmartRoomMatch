@@ -1,7 +1,4 @@
-"""
-Maps AppError subclasses to consistent JSON HTTP responses.
-Registered once in main.py — the only place that knows about HTTP status codes.
-"""
+"""Maps AppError subclasses to consistent JSON HTTP responses."""
 
 import logging
 

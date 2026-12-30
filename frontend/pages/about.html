@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>About — SmartRoomMatch</title>
-    <link rel="stylesheet" href="../assets/css/main.css?v=2" />
-    <link rel="stylesheet" href="../assets/css/home.css?v=3" />
-    <link rel="stylesheet" href="../assets/css/about.css?v=3" />
+    <title>About — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/home.css?v=10" />
+    <link rel="stylesheet" href="../assets/css/about.css?v=7" />
   </head>
   <body>
     <div id="navbar-root"></div>
@@ -17,10 +18,161 @@
         <p class="page-hero__breadcrumb">
           <a href="../index.html">Home</a> / About
         </p>
-        <h1>About SmartRoomMatch</h1>
+        <h1>About RoomFit</h1>
         <p>
-          An AI-powered furniture recommendation platform — Final Year Project
-          at COMSATS University Islamabad, Abbottabad Campus
+          An AI-assisted furniture store that checks what fits your room.
+          RoomFit is the product name of our Final Year Project, “Augmented
+          Reality Integrated E-Commerce Platform for Furniture”, at COMSATS
+          University Islamabad, Abbottabad Campus.
+        </p>
+      </div>
+    </section>
+
+    <section class="about-slider" aria-labelledby="about-slider-title">
+      <div class="container">
+        <div class="section-title" data-reveal>
+          <h2 id="about-slider-title">How RoomFit works</h2>
+          <p>
+            From a single room photo to furniture that fits — every step below
+            is part of the working system.
+          </p>
+        </div>
+        <div
+          class="fslider"
+          data-feature-slider
+          aria-roledescription="carousel"
+          aria-label="How RoomFit works"
+        >
+          <div class="fslider__track">
+            <article
+              class="fslider__slide"
+              data-title="Shop furniture with real sizes"
+            >
+              <div class="fslider__media fslider__media--photo">
+                <img
+                  src="../assets/images/rooms/living-room.jpg"
+                  alt="A furnished living room"
+                  width="900"
+                  height="506"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="fslider__text">
+                <h3>Shop furniture with real sizes</h3>
+                <p>
+                  Browse the catalogue by room, colour and price. Every piece
+                  lists its width, depth and height, and most can be turned
+                  around in 3D before you buy.
+                </p>
+                <a class="btn btn--outline fslider__cta" href="./products.html"
+                  >Browse the shop</a
+                >
+              </div>
+            </article>
+            <article
+              class="fslider__slide"
+              data-title="Analyse your room from one photo"
+            >
+              <div class="fslider__media fslider__media--photo">
+                <img
+                  src="../assets/hero/room-after.jpg"
+                  alt="A room photo with the detected floor, walls, door, furniture and free floor marked in colour"
+                  width="1280"
+                  height="937"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="fslider__text">
+                <h3>Analyse your room from one photo</h3>
+                <p>
+                  Upload a photo of your room. The scanner checks it, spots the
+                  furniture already there and maps the floor, walls, doors and
+                  windows, with a progress bar that follows each real step.
+                </p>
+                <a class="btn btn--outline fslider__cta" href="./scanner.html"
+                  >Try the scanner</a
+                >
+              </div>
+            </article>
+            <article
+              class="fslider__slide"
+              data-title="See what fits each empty space"
+            >
+              <div class="fslider__media fslider__media--screen">
+                <img
+                  src="../assets/images/about/zone-fit.jpg"
+                  alt="The empty-spaces list showing furniture that fits Empty Space 1, with sizes and prices"
+                  width="1200"
+                  height="859"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="fslider__text">
+                <h3>See what fits each empty space</h3>
+                <p>
+                  The free floor is split into empty spaces. For each one you
+                  see only the pieces that physically fit, with the room's
+                  ceiling, doors and walkways taken into account, and the reason
+                  in plain words.
+                </p>
+              </div>
+            </article>
+            <article
+              class="fslider__slide"
+              data-title="Your room in 3D, at the size you enter"
+            >
+              <div class="fslider__media fslider__media--screen">
+                <img
+                  src="../assets/images/about/room-3d.jpg"
+                  alt="A 3D model of a scanned room, textured from the photo, with suggested furniture standing in it"
+                  width="1000"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="fslider__text">
+                <h3>Your room in 3D, at the size you enter</h3>
+                <p>
+                  Your photo becomes a 3D room built to the measurements you
+                  type. Walk inside, turn it around, and move, rotate, replace
+                  or remove the suggested pieces; every move is checked against
+                  walls, doors and other furniture.
+                </p>
+              </div>
+            </article>
+            <article
+              class="fslider__slide"
+              data-title="Plan from above, then add to cart"
+            >
+              <div class="fslider__media fslider__media--screen">
+                <img
+                  src="../assets/images/about/room-top-view.jpg"
+                  alt="Top view of the 3D room: a true-scale floor plan with a one-foot grid and the selected empty space"
+                  width="914"
+                  height="603"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="fslider__text">
+                <h3>Plan from above, then add to cart</h3>
+                <p>
+                  Switch to the top view for a true-scale floor plan. When the
+                  layout looks right, add the pieces to your cart and check out
+                  with Cash on Delivery or Safepay.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="fslider__note">
+          Built from one photo: the room's scale comes from the size you enter,
+          parts the camera cannot see are estimated, and sizes are approximate —
+          measure before you buy.
         </p>
       </div>
     </section>
@@ -30,12 +182,11 @@
       <div class="container">
         <div class="about-mission__inner">
           <div class="about-mission__text" data-reveal="left">
-            <span class="eyebrow">Our Mission</span>
             <h2>Smarter Furniture Shopping Through AI</h2>
             <p>
-              SmartRoomMatch solves a real problem: people struggle to choose
-              furniture that fits their room in terms of size, style, and
-              spatial layout. We use room analysis to bridge that gap.
+              RoomFit solves a real problem: people struggle to choose furniture
+              that fits their room in terms of size, style, and spatial layout.
+              We use room analysis to bridge that gap.
             </p>
             <p>
               The scanner analyses an uploaded room photo, detects room objects,
@@ -45,8 +196,8 @@
           </div>
           <div class="about-mission__img" data-reveal="right">
             <img
-              src="../assets/images/living_room/sofas/sofas_modern_01.jpg"
-              alt="SmartRoomMatch"
+              src="../assets/thumbnails/sofas/contemporary-beige-fabric-sofa.png"
+              alt="A beige fabric sofa from the RoomFit catalogue"
             />
           </div>
         </div>
@@ -57,26 +208,22 @@
     <section class="featured-section" id="products">
       <div class="container">
         <div class="section-title" data-reveal>
-          <span class="eyebrow">Featured Products</span>
-          <h2>Best Selling Furniture</h2>
-          <p>Handpicked for quality, style and comfort</p>
-        </div>
-        
-        <div class="radial-carousel-scene">
-          <div class="radial-carousel" id="radial-carousel"></div>
+          <h2>Featured Furniture</h2>
+          <p>A piece from each room in the store</p>
         </div>
 
-        <div class="carousel-dots" style="margin-bottom: 2.5rem; gap: 1rem;">
-          <button class="carousel-arrow" id="radial-prev" aria-label="Previous">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <button class="carousel-arrow" id="radial-next" aria-label="Next">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
+        <div
+          class="featured-track"
+          id="featured-track"
+          aria-label="Featured furniture"
+        >
+          <p class="featured-track__msg">Loading products…</p>
         </div>
 
-        <div class="view-all-wrap" style="text-align:center;">
-          <a href="./products.html" class="btn btn--outline btn--lg">View All Products</a>
+        <div class="view-all-wrap" style="text-align: center">
+          <a href="./products.html" class="btn btn--outline btn--lg"
+            >View All Products</a
+          >
         </div>
       </div>
     </section>
@@ -85,26 +232,34 @@
     <section class="team-section">
       <div class="container">
         <div class="section-title">
-          <span class="eyebrow">Our Team</span>
           <h2>Meet the Developers</h2>
         </div>
         <div class="team-grid">
-          
           <!-- Abdullah -->
           <div class="team-card flip-card">
             <div class="flip-card-inner">
               <div class="flip-card-front">
                 <div class="team-card__avatar">
-                  <img src="../assets/abd.png" alt="Abdullah" onerror="this.style.display='none'; this.parentNode.innerHTML='Ab';"/>
+                  <img
+                    src="../assets/images/team/abd.png"
+                    alt="Abdullah"
+                    onerror="
+                      this.style.display = 'none';
+                      this.parentNode.innerHTML = 'Ab';
+                    "
+                  />
                 </div>
                 <h3>Abdullah</h3>
-                <p class="team-card__role">Frontend Developer &amp; UI Designer</p>
+                <p class="team-card__role">
+                  Frontend Developer &amp; UI Designer
+                </p>
               </div>
               <div class="flip-card-back">
                 <h3>Abdullah</h3>
                 <p class="team-card__role">Frontend &amp; UI</p>
                 <p class="team-card__bio">
-                  Interface design, user experience, responsive layouts, and frontend architecture.
+                  Interface design, user experience, responsive layouts, and
+                  frontend architecture.
                 </p>
               </div>
             </div>
@@ -122,7 +277,8 @@
                 <h3>Aizaz Ullah</h3>
                 <p class="team-card__role">Backend</p>
                 <p class="team-card__bio">
-                  Backend services, database architecture, API routing, and system integrations.
+                  Backend services, database architecture, API routing, and
+                  system integrations.
                 </p>
               </div>
             </div>
@@ -140,7 +296,8 @@
                 <h3>Zarak Khan</h3>
                 <p class="team-card__role">AI Engine</p>
                 <p class="team-card__bio">
-                  Scene analysis, object detection, and multi-model AI ensemble integration.
+                  Scene analysis, object detection, and multi-model AI ensemble
+                  integration.
                 </p>
               </div>
             </div>
@@ -158,12 +315,12 @@
                 <h3>Ms. Hifza Ali</h3>
                 <p class="team-card__role">Project Supervisor</p>
                 <p class="team-card__bio">
-                  Project guidance, academic research supervision, and strategic direction.
+                  Project guidance, academic research supervision, and strategic
+                  direction.
                 </p>
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -174,12 +331,18 @@
       import {
         renderNavbar,
         initNavbar,
-      } from "../assets/js/components/navbar.js";
+      } from "../assets/js/components/navbar.js?v=5";
       import { renderFooter } from "../assets/js/components/footer.js";
+      import { initTheme } from "../assets/js/utils/theme.js";
       import { initScrollReveal } from "../assets/js/utils/scrollReveal.js";
       import { fetchProducts } from "../assets/js/api/productsApi.js";
-      import { productCard, initCartButtons } from "../assets/js/components/productCard.js";
-      import { initProductCarousel } from "../assets/js/components/productCarousel.js";
+      import {
+        productCard,
+        initCartButtons,
+      } from "../assets/js/components/productCard.js";
+      import { initProductCarousel } from "../assets/js/components/productCarousel.js?v=2";
+      import { initFeatureSlider } from "../assets/js/components/featureSlider.js?v=1";
+      initTheme();
       document.getElementById("navbar-root").innerHTML = renderNavbar(
         "about",
         "pages",
@@ -199,51 +362,46 @@
         },
         { threshold: 0.1 },
       );
-      document
-        .querySelectorAll(".team-card")
-        .forEach((el) => obs.observe(el));
+      document.querySelectorAll(".team-card").forEach((el) => obs.observe(el));
 
-      // Featured products - Radial Carousel
-      const radialContainer = document.getElementById("radial-carousel");
-      if (radialContainer) {
-        fetchProducts().then(prods => {
-          const items = prods.slice(0,6);
-          radialContainer.innerHTML = items.map((p,i) => `
-            <div class="radial-carousel__item">
-              ${productCard(p, {showBadge:true, depth:"pages", reveal:false})}
-            </div>
-          `).join("");
-          
-          initCartButtons(radialContainer);
+      // Featured products: a swipeable, scroll-snapping row (no autoplay).
+      initFeatureSlider(document.querySelector("[data-feature-slider]"));
 
-          const domItems = document.querySelectorAll('.radial-carousel__item');
-          const numItems = domItems.length;
-          const theta = 360 / numItems;
-          const radius = Math.round( ( 260 / 2 ) / Math.tan( Math.PI / numItems ) ) + 40; 
-
-          domItems.forEach((item, i) => {
-            item.style.transform = `rotateY(${i * theta}deg) translateZ(${radius}px)`;
+      const featured = document.getElementById("featured-track");
+      if (featured) {
+        fetchProducts()
+          .then((prods) => {
+            // One piece per room, in turn, so the row shows the range rather
+            // than the first eight beds (there is no sales data to rank by).
+            const byRoom = new Map();
+            for (const p of prods) {
+              if (!byRoom.has(p.category)) byRoom.set(p.category, []);
+              byRoom.get(p.category).push(p);
+            }
+            const items = [];
+            for (let round = 0; items.length < 8 && round < 4; round++) {
+              for (const list of byRoom.values())
+                if (list[round] && items.length < 8) items.push(list[round]);
+            }
+            if (!items.length) {
+              featured.innerHTML = `<p class="featured-track__msg">No products to show yet.</p>`;
+              return;
+            }
+            featured.innerHTML = items
+              .map((p) =>
+                productCard(p, {
+                  showBadge: true,
+                  depth: "pages",
+                  reveal: false,
+                }),
+              )
+              .join("");
+            initCartButtons(featured);
+            initProductCarousel(featured);
+          })
+          .catch(() => {
+            featured.innerHTML = `<p class="featured-track__msg error-state">Could not load products. <a href="./products.html">Browse the shop</a> instead.</p>`;
           });
-
-          let currentAngle = 0;
-          function rotateCarousel(direction) {
-            currentAngle += direction * theta;
-            radialContainer.style.transform = `rotateY(${currentAngle}deg)`;
-          }
-
-          document.getElementById('radial-prev').addEventListener('click', () => rotateCarousel(1));
-          document.getElementById('radial-next').addEventListener('click', () => rotateCarousel(-1));
-          
-          // Auto rotate
-          let autoPlay = setInterval(() => rotateCarousel(-1), 3500);
-          document.querySelector('.radial-carousel-scene').addEventListener('mouseenter', () => clearInterval(autoPlay));
-          document.querySelector('.radial-carousel-scene').addEventListener('mouseleave', () => {
-            autoPlay = setInterval(() => rotateCarousel(-1), 3500);
-          });
-
-        }).catch(err => {
-          radialContainer.innerHTML = `<p class="error-state">Could not load products.</p>`;
-        });
       }
     </script>
   </body>

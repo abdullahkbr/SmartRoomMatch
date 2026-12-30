@@ -1,17 +1,4 @@
-"""
-HuggingFace Service — Style Classifier & Aesthetic Advisor (Full Potential Mode)
-─────────────────────────────────────────────────────────────────────────────────
-Role in ensemble: STYLE & AESTHETIC SPECIALIST
-  • Classifies room aesthetic style with confidence
-  • Analyzes lighting quality and direction
-  • Identifies color harmony / clashes
-  • Suggests decor accessories (rugs, curtains, plants, lighting)
-  • Generates a "mood board" description for the room
-  • Returns style-matched furniture category tags
-
-Uses Llama 4 Scout via HuggingFace Inference Providers.
-Falls back gracefully if token lacks Inference Providers permission.
-"""
+"""HuggingFace Service — Style Classifier & Aesthetic Advisor"""
 
 import base64
 import logging
@@ -25,11 +12,6 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "meta-llama/Llama-4-Scout-17B-16E-Instruct"
 
-# Step 1 of the sequential scene pipeline (see scene_pipeline.py). Tested
-# candidates on this project's free-tier HF token (Jul 2026):
-#   meta-llama/Llama-3.2-11B-Vision-Instruct -> model_not_supported
-#   Qwen/Qwen2-VL-7B-Instruct                -> model_not_supported
-#   meta-llama/Llama-4-Scout-17B-16E-Instruct -> works
 _DEFAULT_VISION_MODEL = "meta-llama/Llama-4-Scout-17B-16E-Instruct"
 
 _SCENE_PROMPT = """You are a computer-vision room-scene detector. The image is {width}x{height} pixels.
@@ -92,11 +74,7 @@ Example: [wood-toned, upholstered, low-profile, neutral-fabric, metal-legs, ...]
 
 
 class HuggingFaceService:
-    """
-    Role: Style Classifier & Aesthetic Advisor
-    Analyzes room aesthetic, lighting, color harmony, 
-    and recommends style-matched decor and furniture tags.
-    """
+    """Role: Style Classifier & Aesthetic Advisor Analyzes room aesthetic, lighting, color harmony."""
 
     def __init__(
         self,
@@ -109,11 +87,7 @@ class HuggingFaceService:
         self._vision_model = vision_model or model
 
     def describe(self, image_path: str, context: str = "") -> str:
-        """
-        Returns style classification, lighting analysis, color harmony,
-        decor recommendations, and furniture style tags.
-        `context` grounds the response with CV detections.
-        """
+        """Returns style classification, lighting analysis, color harmony, decor recommendations, and furniture style tags."""
         try:
             path = Path(image_path)
             image_bytes = path.read_bytes()
@@ -170,15 +144,7 @@ class HuggingFaceService:
             return ""
 
     def detect_scene(self, image_path: str, width: int, height: int) -> dict:
-        """
-        STEP 1 of the sequential scene pipeline.
-        Sends the room image to a vision-language model and asks for a
-        structured JSON object identifying every visible wall/door/window/
-        object/furniture/human with a pixel-coordinate bounding box.
-
-        Never raises. Returns {} on any failure — caller substitutes a
-        degraded empty result ({"objects": []}).
-        """
+        """STEP 1 of the sequential scene pipeline."""
         try:
             path = Path(image_path)
             image_bytes = path.read_bytes()

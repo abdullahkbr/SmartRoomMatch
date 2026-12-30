@@ -1,11 +1,4 @@
-"""
-Shared robust JSON-extraction helper.
-
-LLM responses often wrap JSON in markdown code fences, add stray prose
-before/after, or otherwise deviate from strict JSON. This helper tries a
-few progressively looser strategies and always returns a dict — never
-raises. Callers should treat an empty dict as "extraction failed".
-"""
+"""Shared robust JSON-extraction helper."""
 
 import json
 import logging
@@ -15,10 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 def extract_json(text: str) -> dict:
-    """
-    Best-effort extraction of a JSON object from arbitrary LLM text output.
-    Returns {} if nothing parseable is found. Never raises.
-    """
+    """Best-effort extraction of a JSON object from arbitrary LLM text output."""
     if not text or not isinstance(text, str):
         return {}
 

@@ -1,64 +1,90 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Details — SmartRoomMatch</title>
-  <link rel="stylesheet" href="../assets/css/main.css" />
-  <link rel="stylesheet" href="../assets/css/products.css" />
-  <link rel="stylesheet" href="../assets/css/product-detail.css" />
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Details — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/products.css?v=5" />
+    <link rel="stylesheet" href="../assets/css/product-detail.css?v=7" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
 
-  <div id="navbar-root"></div>
+    <!-- Slim breadcrumb strip -->
+    <section class="pd-breadcrumb">
+      <div class="container">
+        <p>
+          <a href="../index.html">Home</a> /
+          <a href="products.html">Products</a> /
+          <span id="pd-breadcrumb-name">Loading…</span>
+        </p>
+      </div>
+    </section>
 
-  <!-- Slim breadcrumb strip -->
-  <section class="pd-breadcrumb">
-    <div class="container">
-      <p><a href="../index.html">Home</a> / <a href="products.html">Products</a> / <span id="pd-breadcrumb-name">Loading…</span></p>
-    </div>
-  </section>
-
-  <!-- Product detail — filled in by productDetailPage.js -->
-  <section class="pd-section">
-    <div class="container" id="pd-root">
-      <div class="pd-layout pd-layout--skeleton" id="pd-skeleton">
-        <div class="skeleton skeleton--img" style="aspect-ratio:1/1;border-radius:var(--radius-xl)"></div>
-        <div class="pd-info">
-          <div class="skeleton skeleton--line" style="width:35%"></div>
-          <div class="skeleton skeleton--line" style="width:70%;height:2rem;margin:1rem 0"></div>
-          <div class="skeleton skeleton--line" style="width:25%;height:1.5rem"></div>
-          <div class="skeleton skeleton--line" style="width:100%;margin-top:1.5rem"></div>
-          <div class="skeleton skeleton--line" style="width:90%"></div>
+    <!-- Product detail — filled in by productDetailPage.js -->
+    <section class="pd-section">
+      <div class="container" id="pd-root">
+        <div class="pd-layout pd-layout--skeleton" id="pd-skeleton">
+          <div
+            class="skeleton skeleton--img"
+            style="aspect-ratio: 1/1; border-radius: var(--radius-xl)"
+          ></div>
+          <div class="pd-info">
+            <div class="skeleton skeleton--line" style="width: 35%"></div>
+            <div
+              class="skeleton skeleton--line"
+              style="width: 70%; height: 2rem; margin: 1rem 0"
+            ></div>
+            <div
+              class="skeleton skeleton--line"
+              style="width: 25%; height: 1.5rem"
+            ></div>
+            <div
+              class="skeleton skeleton--line"
+              style="width: 100%; margin-top: 1.5rem"
+            ></div>
+            <div class="skeleton skeleton--line" style="width: 90%"></div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Related products -->
-  <section class="pd-related" id="pd-related-section" style="display:none">
-    <div class="container">
-      <div class="section-title">
-        <span class="eyebrow">You Might Also Like</span>
-        <h2>Related Pieces</h2>
-        <p>Complete the look with more handpicked furniture from the same collection.</p>
+    <!-- Related products -->
+    <section class="pd-related" id="pd-related-section" style="display: none">
+      <div class="container">
+        <div class="section-title">
+          <h2>Related Pieces</h2>
+          <p>
+            Complete the look with more handpicked furniture from the same
+            collection.
+          </p>
+        </div>
+        <div class="product-grid" id="pd-related-grid"></div>
       </div>
-      <div class="product-grid" id="pd-related-grid"></div>
-    </div>
-  </section>
+    </section>
 
-  <div id="footer-root"></div>
+    <div id="footer-root"></div>
 
-  <script type="module">
-    import { renderNavbar, initNavbar } from "../assets/js/components/navbar.js";
-    import { renderFooter }             from "../assets/js/components/footer.js";
-    import { initProductDetailPage }    from "../assets/js/pages/productDetailPage.js";
+    <script type="module">
+      import {
+        renderNavbar,
+        initNavbar,
+      } from "../assets/js/components/navbar.js?v=5";
+      import { initTheme } from "../assets/js/utils/theme.js";
+      import { renderFooter } from "../assets/js/components/footer.js";
+      import { initProductDetailPage } from "../assets/js/pages/productDetailPage.js?v=3";
 
-    document.getElementById("navbar-root").innerHTML = renderNavbar("products", "pages");
-    document.getElementById("footer-root").innerHTML = renderFooter("pages");
-    initNavbar();
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar(
+        "products",
+        "pages",
+      );
+      document.getElementById("footer-root").innerHTML = renderFooter("pages");
+      initNavbar();
 
-    initProductDetailPage();
-  </script>
-</body>
+      initProductDetailPage();
+    </script>
+  </body>
 </html>

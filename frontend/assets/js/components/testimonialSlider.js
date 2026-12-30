@@ -1,16 +1,9 @@
-// Dot-indicator autoplay carousel for testimonials (or similar
-// single-item-per-slide content). Expects markup:
-// <div class="testi-slider" id="testi-slider">
-//   <div class="testi-slider__track">
-//     <div class="testi-slider__slide"> ...card... </div> x N
-//   </div>
-// </div>
-// Dots are injected after the slider automatically.
 export function initTestimonialSlider(selector = "#testi-slider", opts = {}) {
-  const root = typeof selector === "string" ? document.querySelector(selector) : selector;
+  const root =
+    typeof selector === "string" ? document.querySelector(selector) : selector;
   if (!root) return;
 
-  const track  = root.querySelector(".testi-slider__track");
+  const track = root.querySelector(".testi-slider__track");
   const slides = Array.from(root.querySelectorAll(".testi-slider__slide"));
   if (!track || slides.length < 2) return;
 
@@ -24,9 +17,12 @@ export function initTestimonialSlider(selector = "#testi-slider", opts = {}) {
     dotsWrap.className = "carousel-dots";
     root.appendChild(dotsWrap);
   }
-  dotsWrap.innerHTML = slides.map((_, i) =>
-    `<button class="carousel-dot${i === 0 ? " active" : ""}" type="button" aria-label="Show testimonial ${i + 1}"></button>`
-  ).join("");
+  dotsWrap.innerHTML = slides
+    .map(
+      (_, i) =>
+        `<button class="carousel-dot${i === 0 ? " active" : ""}" type="button" aria-label="Show testimonial ${i + 1}"></button>`,
+    )
+    .join("");
   const dots = Array.from(dotsWrap.children);
   dots.forEach((dot, i) => dot.addEventListener("click", () => goTo(i)));
 
@@ -39,7 +35,9 @@ export function initTestimonialSlider(selector = "#testi-slider", opts = {}) {
     render();
     restart();
   }
-  function next() { goTo(current + 1); }
+  function next() {
+    goTo(current + 1);
+  }
 
   function restart() {
     if (timer) clearInterval(timer);

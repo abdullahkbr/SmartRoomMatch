@@ -1,7 +1,4 @@
-/**
- * pageTransition.js — lightweight cross-page fade transition.
- * Pairs with the `.page-exit` / `pageIn` keyframes in main.css.
- */
+/** pageTransition.js — lightweight cross-page fade transition. */
 
 // Fade the current page out, then navigate.
 export function goTo(href, ms = 320) {

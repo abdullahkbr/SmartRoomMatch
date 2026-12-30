@@ -1,14 +1,13 @@
 @echo off
-title SmartRoomMatch Backend — 30%%
+title RoomFit Backend
 echo ==========================================
-echo   SmartRoomMatch Backend  (30%% Milestone)
+echo   RoomFit Backend
 echo   http://127.0.0.1:8000
 echo   API Docs: http://127.0.0.1:8000/docs
 echo ==========================================
 echo.
 
-:: Activate virtual environment
-call venv\Scripts\activate
+:: (venv is used directly below: its activate.bat and .exe launchers point at an old path)
 
 :: Copy .env.example to .env if it doesn't exist yet
 if not exist .env (
@@ -18,4 +17,4 @@ if not exist .env (
 )
 
 :: Run the server
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

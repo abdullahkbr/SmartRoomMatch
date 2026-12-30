@@ -1,13 +1,4 @@
-"""
-Unit tests for the 30% milestone.
-
-Covers:
-  1. ImageValidator — all rejection paths + happy path
-  2. Static catalog  — data integrity checks
-  3. MarkerDetector  — instantiation and result shape
-
-All tests run with zero network calls (no Gemini, no MongoDB).
-"""
+"""Unit tests for the 30% milestone."""
 
 import io
 import numpy as np
@@ -74,10 +65,16 @@ class TestImageValidator:
         with pytest.raises(ImageQualityError):
             validator.validate(filename="x.jpg", content_type="image/jpeg", raw_bytes=b"notanimage")
 
-    def test_rejects_too_small_image(self, validator):
+    # There is no minimum resolution: the 200 px rule was removed on purpose
+    # (commit 9fd96d7), and an image is refused only when it cannot be read.
+    def test_accepts_small_but_readable_image(self, validator):
         tiny = _make_jpeg(w=50, h=50)
+        validator.validate(filename="x.jpg", content_type="image/jpeg", raw_bytes=tiny)
+
+    def test_rejects_unreadable_truncated_image(self, validator):
+        header_only = _make_jpeg()[:40]
         with pytest.raises(ImageQualityError):
-            validator.validate(filename="x.jpg", content_type="image/jpeg", raw_bytes=tiny)
+            validator.validate(filename="x.jpg", content_type="image/jpeg", raw_bytes=header_only)
 
 
 # ── Static catalog tests ──────────────────────────────────────────────────
@@ -144,12 +141,7 @@ class TestMarkerDetector:
 class TestRoomAnalyser:
 
     def _synthetic_room(self) -> np.ndarray:
-        """
-        640×480 synthetic image that mimics a simple room:
-          - white rectangle upper-centre  → window candidate
-          - beige strip at bottom         → floor candidate
-          - rest mid-grey                 → wall candidate
-        """
+        """640×480 synthetic image that mimics a simple room."""
         img = np.full((480, 640, 3), 110, dtype=np.uint8)     # mid-grey walls
         img[340:, :] = (188, 210, 230)                          # floor strip (beige)
         img[60:180, 220:420] = 250                              # bright window region

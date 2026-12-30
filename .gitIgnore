@@ -43,4 +43,32 @@ backend/venv/
 __pycache__/
 backend/storage/processed/
 backend/storage/uploads/
+backend/storage/clip_cache.npz
+backend/storage/trained_model/*.pth
+backend/storage/cutouts/
 *.pt
+# Office temp/lock files
+~$*
+
+# JazzCash sandbox credentials kept as a note; the live values belong in backend/.env
+docs/jaazcash.md
+
+# 3D asset pipeline (backend/scripts/abo_pipeline.py): the dataset cache and
+# untouched downloads are reproducible from the registry; the optimised models
+# in frontend/assets/models-abo/ and storage/abo/registry.json are kept.
+backend/storage/abo/metadata/
+backend/storage/abo/originals/
+backend/storage/abo/candidates.json
+tools/gltf/node_modules/
+
+# Database dumps taken before catalogue changes
+backend/storage/backups/
+
+# 3D asset pipeline validator (moved under backend/): its npm packages are reproducible
+backend/tools/gltf/node_modules/
+
+# 3D furniture models (.glb): about 7 GB in total, too large for a normal GitHub push.
+# They stay on disk but are not in this repository. See "3D models (.glb)" in README.md.
+*.glb
+*.gltf
+*.bin

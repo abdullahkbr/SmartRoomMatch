@@ -1,0 +1,173 @@
+%% =====================================================================
+%%  FRONT MATTER -- title pages, declaration, approval, executive summary,
+%%  abstract, acknowledgement, abbreviations, table of contents and lists.
+%% =====================================================================
+\maketitle
+\frontmatter
+
+%% ---------------- Declaration ----------------
+\frontpage{Declaration}
+
+We hereby declare that this software, neither whole nor as a part has been
+copied out from any source. It is further declared that we have developed this
+software and accompanied report entirely on the basis of our personal efforts.
+If any part of this project is proved to be copied out from any source or found
+to be reproduction of some other, we will stand by the consequences. No portion
+of the work presented has been submitted of any application for any other
+degree or qualification of this or any other university or institute of
+learning.
+
+\vspace{1cm}
+\studentsignatures
+
+%% ---------------- Certificate of Approval ----------------
+\frontpage{Certificate of Approval}
+
+It is to certify that the final year project of \thedegreeshort{}
+``\theprojecttitle'' was developed by \studentnames{} under the supervision of
+``\MakeUppercase{\thesupervisor}''%
+\ifdefempty{\thecosupervisor}{}{ and co-supervisor ``\MakeUppercase{\thecosupervisor}''}
+and that in their opinion; it is fully adequate, in scope and quality for the
+degree of \thedegree.
+
+\vspace{2cm}
+\begin{center}
+\rule{6cm}{0.4pt}\\ \textbf{Supervisor}\\[2.2cm]
+\rule{6cm}{0.4pt}\\ \textbf{External Examiner}\\[2.2cm]
+\rule{6cm}{0.4pt}\\ \textbf{Head of Department}\\ \textbf{(Department of Computer Science)}
+\end{center}
+
+%% ---------------- Executive Summary ----------------
+\frontpage{Executive Summary}
+
+Buying furniture online is difficult because a customer cannot easily judge
+whether a product fits the size, the style and the colours of a room. Product
+photographs and text descriptions do not show the product in the room of the
+customer, so wrong purchases and returns are common and many customers still
+prefer to visit showrooms. The augmented reality features of large retailers
+show a product that has already been chosen in the room, but they do not help
+the customer to decide which product to choose, and they cover the catalogue of
+one retailer only.
+
+The project ``\theprojecttitle'' addresses this problem with RoomFit, a
+web-based furniture store that starts from the room of the customer. The
+customer browses and filters the catalogue, uploads one photograph of the room
+and selects what to look for. RoomFit finds the floor, the walls, the windows,
+the doors and the furniture that is already in the room, measures the free
+floor, ranks the catalogue by visual similarity to the room, and keeps only the
+products that physically fit an empty space. The customer can then view a
+three-dimensional room that is reconstructed from the photograph, arrange the
+suggested furniture in it, add products to the cart and complete a guest
+checkout with cash on delivery or the Safepay online payment service. Orders
+can be tracked with the order number and the phone number, discount codes can
+be applied, and a receipt is available for every order. The three-dimensional
+view is built from a photograph; a live camera mode is not part of the
+implementation.
+
+RoomFit is a layered web application. The interface is written with HTML5, CSS3
+and JavaScript modules and uses Three.js for the three-dimensional room. The
+backend is written with FastAPI and stores the catalogue, the orders, the
+coupons, the reviews and the saved layouts in a PostgreSQL database. The room
+analysis combines OpenCV, ArUco marker detection, YOLOv8 object detection, a
+SegFormer semantic segmentation network and CLIP image embeddings. Cloud
+language models are supported as an optional extra and are not required.
+
+The result is a working system with a catalogue of 293 products that have
+three-dimensional models, a room analysis that completed in a median of 3.3
+seconds over 227 scans recorded in the application log, and automated test
+suites of 876 backend tests and 127 frontend tests that all passed on 14
+December 2026. The main limitations are that the payment integration was
+exercised only through its sandbox configuration and a simulated gateway in the
+tests, and that the accuracy of the room detection depends on the photograph.
+
+%% ---------------- Abstract ----------------
+\frontpage{Abstract}
+
+Choosing furniture that suits a room is a decision that online shoppers have to
+make without seeing the product in their own space. Existing online furniture
+stores present photographs and descriptions, and the augmented reality features
+of large retailers only show a product that the customer has already chosen.
+These systems do not use the room itself to decide which products to offer, so
+customers still carry the risk of buying furniture that is too large, clashes
+with the colours of the room or does not match its style. This project
+addresses the problems of measuring the free floor of a room from a single
+photograph and of recommending only products that visually match and physically
+fit the room. The gap that remains in current systems is a complete store that
+starts from the customer's room and not from the product. The objectives of the
+project were to build a web store with catalogue, cart, guest checkout, payment
+and order tracking, to analyse a room photograph into floor, walls, windows,
+doors and existing furniture, and to rank and fit-check catalogue products for
+every empty space. The resulting system, RoomFit, combines OpenCV, ArUco
+markers, YOLOv8, SegFormer and CLIP with a FastAPI backend, a PostgreSQL
+database and a Three.js room viewer that is reconstructed from the photograph.
+Automated tests of the backend and the frontend passed on 14 December 2026, and
+the room analysis completed in a median of 3.3 seconds over 227 recorded scans.
+The system lets a customer see which pieces of furniture suit the room before
+buying and so reduces the risk of a wrong purchase.
+
+%% ---------------- Acknowledgement ----------------
+\frontpage{Acknowledgement}
+
+All praise is to Almighty Allah who bestowed upon us a minute portion of His
+boundless knowledge by virtue of which we were able to accomplish this
+challenging task.
+
+We are greatly indebted to our project supervisor ``\thesupervisor''%
+\ifdefempty{\thecosupervisor}{}{ and our co-supervisor ``\thecosupervisor''}.
+Without their personal supervision, advice and valuable guidance, completion of
+this project would have been doubtful. We are deeply indebted to them for their
+encouragement and continual help during this work.
+
+We are also thankful to our parents and family who have been a constant source
+of encouragement for us and brought us the values of honesty and hard work.
+
+\vspace{1cm}
+\studentsignatures
+
+%% ---------------- Abbreviations ----------------
+\frontpage{Abbreviations}
+
+\begin{center}
+\begin{longtable}{|p{3cm}|p{10cm}|}
+\hline
+\textbf{Term} & \textbf{Meaning} \\ \hline \endhead
+\textbf{ADE20K} & Scene parsing dataset with 150 object and surface classes \\ \hline
+\textbf{AI} & Artificial Intelligence \\ \hline
+\textbf{API} & Application Programming Interface \\ \hline
+\textbf{AR} & Augmented Reality \\ \hline
+\textbf{ArUco} & Augmented Reality University of Cordoba (square fiducial markers) \\ \hline
+\textbf{CLIP} & Contrastive Language-Image Pre-training \\ \hline
+\textbf{COD} & Cash on Delivery \\ \hline
+\textbf{CSS} & Cascading Style Sheets \\ \hline
+\textbf{CV} & Computer Vision \\ \hline
+\textbf{DFD} & Data Flow Diagram \\ \hline
+\textbf{ERD} & Entity Relationship Diagram \\ \hline
+\textbf{FR} & Functional Requirement \\ \hline
+\textbf{FYP} & Final Year Project \\ \hline
+\textbf{GLB} & Binary glTF three-dimensional model format \\ \hline
+\textbf{HTML} & HyperText Markup Language \\ \hline
+\textbf{HTTP} & HyperText Transfer Protocol \\ \hline
+\textbf{JSON} & JavaScript Object Notation \\ \hline
+\textbf{JSONB} & Binary JSON data type of PostgreSQL \\ \hline
+\textbf{NFR} & Non-Functional Requirement \\ \hline
+\textbf{ORM} & Object Relational Mapping \\ \hline
+\textbf{OpenCV} & Open-Source Computer Vision Library \\ \hline
+\textbf{REST} & Representational State Transfer \\ \hline
+\textbf{SDD} & Software Design Description \\ \hline
+\textbf{SMTP} & Simple Mail Transfer Protocol \\ \hline
+\textbf{SQL} & Structured Query Language \\ \hline
+\textbf{SRS} & Software Requirements Specification \\ \hline
+\textbf{UC} & Use Case \\ \hline
+\textbf{UI} & User Interface \\ \hline
+\textbf{UML} & Unified Modeling Language \\ \hline
+\textbf{YOLO} & You Only Look Once (object detection model) \\ \hline
+\end{longtable}
+\end{center}
+
+%% ---------------- Table of contents and lists (automatic) ----------------
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables

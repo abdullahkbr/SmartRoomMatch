@@ -1,0 +1,8 @@
+{
+  "name": "smartroommatch-gltf-tools",
+  "private": true,
+  "description": "Pinned glTF tooling for the 3D asset pipeline (backend/scripts/abo_pipeline.py).",
+  "devDependencies": {
+    "@gltf-transform/cli": "4.2.1"
+  }
+}

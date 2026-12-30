@@ -1,0 +1,16 @@
+%% Room scan to 3D layout workflow as implemented (v2, October 2026).
+%% Stage names in brackets are the progress stages reported to the scanner page.
+flowchart TB
+  A(["User selects room type, budget, room size and a photo"]) --> B["Upload with progress id<br/>(browser reports bytes sent)"]
+  B --> C{"Validate photo<br/>[validating]"}
+  C -- "invalid type, size or unreadable" --> E(["Error shown; user can try again"])
+  C -- valid --> D["Save original, decode and resize"]
+  D --> F["Detect ArUco markers and existing<br/>furniture with YOLOv8-seg [detecting]"]
+  F --> G["Room analyser and scene parser:<br/>floor, walls, windows, doors [mapping]"]
+  G --> H["Floor metrology, free space, camera pose;<br/>optional cloud scene description"]
+  H --> I["Rank catalogue with CLIP, filter by room type,<br/>budget, colour and room size; fit checks [recommending]"]
+  I --> J(["Response: zones, recommendations,<br/>scene analysis [done]"])
+  J --> K["Build 3D room at real size:<br/>far-wall corners, photo textures, zones in metres"]
+  K --> L["Auto-arrange: one group of fitting<br/>furniture per empty zone"]
+  L --> M["Shopper views, moves, rotates, replaces or removes<br/>pieces; every move is checked against walls,<br/>door swings, other pieces and zones"]
+  M --> N(["Add to cart and checkout"])

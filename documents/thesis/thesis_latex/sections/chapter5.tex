@@ -1,0 +1,166 @@
+\chapter{Testing and Evaluation}\label{ch:testing}
+
+This chapter explains how RoomFit was tested and what the tests showed. Single functions were checked with automated unit tests, the business rules and the database with automated integration tests, and whole customer tasks with checks that run in a real browser. Every result is given with its date, and a test that could not be run is said to be not run. The automated results come from 14 December 2026 on the development machine described in \tabref{tab:o6_1} (Test environment).
+
+\begin{longtable}{|L{2.76cm}|L{12.04cm}|}
+\caption{Test environment}\label{tab:o6_1}\\ \hline
+\textbf{Item} & \textbf{Configuration} \\ \hline \endfirsthead
+\hline \textbf{Item} & \textbf{Configuration} \\ \hline \endhead
+Operating system & Windows 11 Pro \\ \hline
+Backend & Python 3.12 virtual environment, FastAPI served by Uvicorn on port 8000, PostgreSQL 18 \\ \hline
+Frontend & Static files served by the project's development server on port 5500 \\ \hline
+Browser & Microsoft Edge, driven by Playwright for the browser tests \\ \hline
+Optional services & Hugging Face, Groq and Gemini not configured (scene description skipped); Safepay configured in sandbox mode but no payment was made \\ \hline
+\end{longtable}
+
+\section{Manual Testing}\label{sec:manualtesting}
+
+The browser checks were run against the running application in a real browser. Each one is a script that follows the steps of a customer and checks what is visible, so it can be repeated after every change, and we looked at the screenshots that it took. No order was submitted and no payment was made in these checks, because an order writes to the database and reduces the stock. The order functions are covered by the automated tests instead.
+
+\subsection{System Testing}\label{sec:systemtesting}
+
+System testing followed the main journey of a customer from start to end. The tester opened the store, browsed the catalogue, opened a product, uploaded an invalid file and then a valid photograph, watched the progress, looked at the empty spaces and the furniture that fits them, used all five views of the three-dimensional room, added a product to the cart and went through the checkout up to the payment step. The journey was run on 17 October 2026 at a desktop size of 1400 by 1000 pixels and at a phone size of 390 by 844 pixels, and all 20 checks passed at both sizes without errors in the browser console. On 12 December 2026 the home page, the catalogue, a product page, the scanner, the preview of a valid photograph, the refusal of a text file and the three-dimensional room view were opened again, and all seven checks passed.
+
+Responsiveness was tested separately on the scanner page after a scan, by measuring every element that extended beyond the screen or beyond its card. Before the last round of corrections three problems showed up at narrow widths. At 320 px the upload panel was 160 px too wide and some buttons stuck out of their cards, and at 375 px and 390 px the upload panel was still 105 px and 90 px too wide. After the corrections nothing overflowed at 320, 375, 390, 768, 1024 or 1400 px.
+
+\subsection{Processing Time}\label{sec:timing}
+
+The time that a scan needs was measured in three ways, and \tabref{tab:timing} (Measured processing time of the room analysis) summarises them. The first rows are the measurements of 17 October 2026, taken by uploading stored photographs to the running backend of that time. The last rows were measured on 14 December 2026 for the photograph of the manual test (640 by 359 pixels, 14.7 KB) by running the real image processor in one process with the models already loaded; they include validation, detection, room mapping and the final assembly, but not the recommendation step, which needs the database.
+
+\begin{longtable}{|L{10.06cm}|L{2.48cm}|L{1.80cm}|}
+\caption{Measured processing time of the room analysis}\label{tab:timing}\\ \hline
+\textbf{Photograph and condition} & \textbf{Date} & \textbf{Time} \\ \hline \endfirsthead
+\hline \textbf{Photograph and condition} & \textbf{Date} & \textbf{Time} \\ \hline \endhead
+5472 x 3648 pixels, 2.2 MB (whole request) & 17 Oct 2026 & 4.4 s \\ \hline
+676 x 453 pixels, 25 KB (whole request) & 17 Oct 2026 & 2.3 s \\ \hline
+640 x 359 pixels, 15 KB (whole request) & 17 Oct 2026 & 1.8 s \\ \hline
+640 x 359 pixels, models preloaded, three consecutive scans (stages without recommendation) & 14 Dec 2026 & 1.15 s to 1.56 s \\ \hline
+Same photograph, first scan of a fresh process without preloading the models & 14 Dec 2026 & 18.6 s \\ \hline
+Same photograph, first scan after preloading the models (preloading took 18.3 s at start-up) & 14 Dec 2026 & 1.56 s \\ \hline
+\end{longtable}
+
+The application log of the development machine recorded 227 completed scans over several versions of the software. Their median time was 3.3 seconds and 90 percent of them took 37.7 seconds or less. Fourteen scans took longer than 60 seconds and the longest took 1582 seconds. The slow scans all had one cause, which we found on 14 December 2026. The loader of the optional depth model asked for a confirmation on the console and waited for a key press, and it also tried to download files, so a scan could wait for as long as nobody answered. The loader now checks that its files are on the disk before it starts, refuses prompts and network access, and reports the depth step as unavailable at once. A scan request that exceeded the 300 second limit of a browser check on 12 December 2026 had the same cause. These figures come from one machine with a CPU only and from a few photographs. They show that the local pipeline answers in a few seconds, but they are not a general performance claim.
+
+\subsection{Evaluation of the Room Detection}\label{sec:detectioneval}
+
+The detection of windows, doors, walls, the floor and the existing furniture was examined on 30 stored room photographs, which are nine different photographs because several were uploaded more than once. No ground truth labels exist for them, so the counts in \tabref{tab:detection} (Detection counts before and after the segmentation was used) show how often an element was reported and not whether it was reported correctly. The first column is the classical OpenCV analyser that was used before the segmentation was added, and the second is the final system.
+
+\begin{longtable}{|L{9.14cm}|L{2.98cm}|L{2.23cm}|}
+\caption{Detection counts before and after the segmentation was used}\label{tab:detection}\\ \hline
+\textbf{Measure over 30 stored scans} & \textbf{Classical analyser} & \textbf{Final system} \\ \hline \endfirsthead
+\hline \textbf{Measure over 30 stored scans} & \textbf{Classical analyser} & \textbf{Final system} \\ \hline \endhead
+Scans with at least one window & 3 & 10 \\ \hline
+Scans with at least one door (doors in total) & 12 (19) & 16 (17) \\ \hline
+Scans with at least one wall & 20 & 30 \\ \hline
+Floor taken from the segmentation & 0 & 29 \\ \hline
+Floor found by the classical colour growing & 30 (including guesses) & 1 \\ \hline
+Floor estimated and marked as estimated & not distinguished & 0 \\ \hline
+Scans that list existing furniture & 0 & 13 \\ \hline
+\end{longtable}
+
+A visual inspection of about twelve overlays showed that a mirror that the classical analyser had reported as a door was no longer reported, and that the floor edge followed the real floor line more closely. It also showed three remaining errors. A tall panelled door in one photograph is still reported as a window because no floor is detected under it, a small region at the edge of the frame in the same photograph is reported as a door, and wall panelling is not recognised as a separate element. The detection therefore improves on the classical analyser for the photographs that were examined, but its accuracy has not been measured against labelled data, and no accuracy figure is claimed.
+
+\subsection{Unit Testing}\label{sec:unittesting}
+
+Unit tests check single functions and services in isolation. The backend tests are written with pytest~\cite{pytest} and the frontend tests with the test runner that is built into Node.js. Two representative unit test cases are given below in the format of the project template, followed by a summary of all unit test suites.
+
+Unit Testing 1: Rejection of an unreadable image. The goal is to make sure that a file which cannot be decoded as an image is rejected while a small but readable photograph is accepted. The tests test\_\allowbreak{}rejects\_\allowbreak{}unreadable\_\allowbreak{}truncated\_\allowbreak{}image and test\_\allowbreak{}accepts\_\allowbreak{}small\_\allowbreak{}but\_\allowbreak{}readable\_\allowbreak{}image feed the validator the first 40 bytes of a JPEG file and a valid JPEG of 50 by 50 pixels. The truncated file raises an image quality error and the small image is accepted, as expected, so both tests pass.
+
+Unit Testing 2: Fit check against an empty space. The goal is to make sure that a product which is too wide for a space in both orientations is reported as too large, and that the product is turned before it is refused. The tests test\_\allowbreak{}too\_\allowbreak{}wide\_\allowbreak{}for\_\allowbreak{}the\_\allowbreak{}zone\_\allowbreak{}either\_\allowbreak{}way\_\allowbreak{}round and test\_\allowbreak{}rotation\_\allowbreak{}makes\_\allowbreak{}a\_\allowbreak{}long\_\allowbreak{}piece\_\allowbreak{}fit\_\allowbreak{}a\_\allowbreak{}deep\_\allowbreak{}zone give a space and two products. The first product is reported as too\_\allowbreak{}large\_\allowbreak{}for\_\allowbreak{}zone and the second as fits\_rotated, as expected, so both tests pass.
+
+The complete backend suite, which was run on 14 December 2026, executed 876 test cases and all of them passed, in 54.3 seconds, with one deprecation warning from a library. The frontend suite executed 127 tests, all of which passed, in about one second. \tabref{tab:suites}, Automated backend test suites, summarises the backend suites by area. The count is the number of test functions; a parametrised function runs once for every parameter set, which is why the total number of executed cases is higher.
+
+\begin{longtable}{|L{6.43cm}|L{6.54cm}|L{1.38cm}|}
+\caption{Automated backend test suites}\label{tab:suites}\\ \hline
+\textbf{Area tested} & \textbf{Test files} & \textbf{Test functions} \\ \hline \endfirsthead
+\hline \textbf{Area tested} & \textbf{Test files} & \textbf{Test functions} \\ \hline \endhead
+Image validation, catalogue integrity, marker detection & test\_30\_percent & 25 \\ \hline
+Camera pose, horizon, floor metrology, free space & test\_camera\_pose, test\_free\_space & 71 \\ \hline
+Empty spaces, per-space fit checks, room size filtering & test\_zones, test\_zone\_fit, test\_\allowbreak{}room\_\allowbreak{}size\_\allowbreak{}filter & 49 \\ \hline
+Three-dimensional room, view geometry, automatic arrangement & test\_room\_3d, test\_\allowbreak{}room\_\allowbreak{}view\_\allowbreak{}geometry, test\_\allowbreak{}layout\_\allowbreak{}service, test\_\allowbreak{}grouped\_\allowbreak{}layout & 76 \\ \hline
+Scene elements, detection fallbacks, depth loading, occlusion & test\_\allowbreak{}scene\_\allowbreak{}elements, test\_\allowbreak{}room\_\allowbreak{}analyser\_\allowbreak{}glazing, test\_\allowbreak{}depth\_\allowbreak{}offline, test\_\allowbreak{}occlusion\_\allowbreak{}refresh & 63 \\ \hline
+CLIP embedding cache protection & test\_clip\_cache & 21 \\ \hline
+Scan progress stages and the progress interface & test\_\allowbreak{}scan\_\allowbreak{}progress & 11 \\ \hline
+Cart quantity and the product page & test\_\allowbreak{}cart\_\allowbreak{}quantity, test\_\allowbreak{}product\_\allowbreak{}detail & 14 \\ \hline
+Orders, stock, coupons, expiry, tracking, receipts, PostgreSQL integration & test\_coupons, test\_order\_expiry, test\_\allowbreak{}order\_\allowbreak{}tracking, test\_receipt, test\_\allowbreak{}postgres\_\allowbreak{}integration & 140 \\ \hline
+Safepay signatures, webhooks, access, cancellation, payment result & test\_safepay, test\_\allowbreak{}safepay\_\allowbreak{}webhook, test\_\allowbreak{}safepay\_\allowbreak{}access, test\_\allowbreak{}safepay\_\allowbreak{}cancel, test\_safepay\_s7, test\_\allowbreak{}payment\_\allowbreak{}result & 146 \\ \hline
+Catalogue pipeline and production hardening & test\_abo\_pipeline, test\_\allowbreak{}production\_\allowbreak{}hardening & 18 \\ \hline
+\end{longtable}
+
+The frontend suite has 14 test files that cover the cart and its quantity rules, the favourites list, the discount code logic, the receipt view, the payment result page, the product view, the room size parsing, the layout geometry, the photo projection, the room view mathematics and the progress steps.
+
+\subsection{Functional Testing}\label{sec:functionaltesting}
+
+Functional testing checked that each user-facing function behaves as specified, including its error cases. \tabref{tab:o6_7} (Functional test cases) lists the functional test cases of the scanner, the three-dimensional room and the shopping functions, which were run in the browser on 17 October 2026.
+
+\begin{longtable}{|L{1.35cm}|L{4.53cm}|L{6.66cm}|L{1.35cm}|}
+\caption{Functional test cases}\label{tab:o6_7}\\ \hline
+\textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Status} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Status} \\ \hline \endhead
+FT-01 & Select a text file as the room photograph & File refused before upload; analysis cannot start & Pass \\ \hline
+FT-02 & Analyse a valid photograph & Progress shown at once, real stages reported in order, 100 percent only when results are shown & Pass \\ \hline
+FT-03 & Server rejects the photograph & Failed state with the server's message at the checking step; Try again offered & Pass \\ \hline
+FT-04 & Backend unreachable during upload & Failed state explaining that the server could not be reached & Pass \\ \hline
+FT-05 & Cancel a running analysis and start again & Cancelled state; the next analysis completes normally & Pass \\ \hline
+FT-06 & Switch between the five views of the 3D room & Each view shows the same room and layout; reset returns to the starting view & Pass \\ \hline
+FT-07 & Select a space and a piece in the 3D room & Card with size, area, free floor, or price, size and fit & Pass \\ \hline
+FT-08 & Hide furniture, spaces and measurements & Only visibility changes; the layout is kept & Pass \\ \hline
+FT-09 & Add a product to the cart twice & Button shows Added; the cart holds one item & Pass \\ \hline
+FT-10 & Continue the checkout with empty delivery fields & Fields marked invalid; checkout does not continue & Pass \\ \hline
+\end{longtable}
+
+\subsection{Business Rules Testing}\label{sec:brtesting}
+
+The business rules of the store are verified by automated tests that run against a throw-away PostgreSQL schema or against simulated services, so that no real order, stock or payment record is touched. \tabref{tab:brtests}, Business rules and the tests that verify them, lists each rule with the test suite that checks it. All of these suites passed in the run of 14 December 2026.
+
+\begin{longtable}{|L{9.41cm}|L{3.58cm}|L{1.36cm}|}
+\caption{Business rules and the tests that verify them}\label{tab:brtests}\\ \hline
+\textbf{Rule} & \textbf{Verified by} & \textbf{Result} \\ \hline \endfirsthead
+\hline \textbf{Rule} & \textbf{Verified by} & \textbf{Result} \\ \hline \endhead
+BR-01 Stock is checked under a row lock, so two customers cannot buy the last unit together, and an order that cannot be fully served changes nothing. & test\_\allowbreak{}postgres\_\allowbreak{}integration (concurrent orders on PostgreSQL) & Pass \\ \hline
+BR-02 A discount code has 3 to 32 letters, digits or hyphens, is not case-sensitive, is percentage or fixed, applies once per order, never exceeds the subtotal and never leaves less than Rs. 1 to pay. & test\_coupons & Pass \\ \hline
+BR-03 Failed coupon attempts give one uniform message and are limited. & test\_coupons & Pass \\ \hline
+BR-04 Unpaid online orders expire after 30 minutes and their stock is returned exactly once. & test\_order\_expiry & Pass \\ \hline
+BR-05 A payment result is accepted only with a valid signature and only once; a forged, failed or late result never marks an order paid wrongly. & test\_safepay, test\_\allowbreak{}safepay\_\allowbreak{}webhook, test\_safepay\_s7 & Pass \\ \hline
+BR-06 An order, its tracking page and its receipt are shown only to a matching order number and phone number. & test\_\allowbreak{}order\_\allowbreak{}tracking, test\_receipt, test\_\allowbreak{}safepay\_\allowbreak{}access & Pass \\ \hline
+BR-07 A cart quantity never exceeds the stock or the maximum quantity. & test\_\allowbreak{}cart\_\allowbreak{}quantity and the cart tests & Pass \\ \hline
+BR-08 A product is recommended for an empty space only if a position exists that respects the walls, the door swings, the windows and the walking space. & test\_zone\_fit, test\_\allowbreak{}layout\_\allowbreak{}service & Pass \\ \hline
+BR-09 A payment made for a cancelled or expired order is recorded as requiring a refund. & test\_\allowbreak{}safepay\_\allowbreak{}cancel, test\_safepay\_s7 & Pass \\ \hline
+\end{longtable}
+
+\subsection{Integration Testing}\label{sec:integrationtesting}
+
+Integration testing checked that the modules work together across the network and the database. \tabref{tab:o6_8} (Integration test cases) lists the integration test cases. The orders and the payment flow were additionally tested against a PostgreSQL schema in the automated suite.
+
+\begin{longtable}{|L{1.33cm}|L{4.50cm}|L{6.73cm}|L{1.33cm}|}
+\caption{Integration test cases}\label{tab:o6_8}\\ \hline
+\textbf{ID} & \textbf{Modules} & \textbf{Expected result} & \textbf{Status} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Modules} & \textbf{Expected result} & \textbf{Status} \\ \hline \endhead
+IT-01 & Scanner page, /api/upload and /\allowbreak{}api/\allowbreak{}upload/\allowbreak{}progress & Progress endpoint answers during processing; the stages reach the page & Pass \\ \hline
+IT-02 & Upload response, /api/room3d and the 3D viewer & Room built at the entered size with textures and spaces & Pass \\ \hline
+IT-03 & Spaces, /api/layout/auto and the layout editor & Suggested furniture placed in the spaces; edits are checked by the same rules & Pass \\ \hline
+IT-04 & Catalogue, cart and checkout & Product added from the catalogue appears in the checkout with its price & Pass \\ \hline
+IT-05 & Orders and Safepay (automated with a simulated Safepay) & Signed completed payment marks the order paid once; forged or failed results change nothing & Pass \\ \hline
+IT-06 & Order placement against the live database & Not executed in the browser, to avoid creating orders and reducing stock & Not run \\ \hline
+\end{longtable}
+
+\section{Automated Testing}\label{sec:automatedtesting}
+
+All tests in this chapter can be repeated after every change. The backend tests run with the command venv\textbackslash{}Scripts\textbackslash{}python -m pytest -q in the backend folder, and the frontend tests with node --test in the frontend folder. The browser checks drive Microsoft Edge through Playwright~\cite{playwright}, perform the customer's steps, check the page and save screenshots for inspection.
+
+\subsection{Tools Used}\label{sec:testtools}
+
+Four tools were used. Pytest runs the backend unit and API tests, with a test client for the FastAPI routes. The test runner of Node.js runs the frontend unit tests of the plain JavaScript modules. Playwright with Microsoft Edge runs the browser tests at desktop and phone sizes, and Pillow compares screenshots, for example to confirm that the default three-dimensional view did not change.
+
+\section{Evidence Still Pending}\label{sec:pending}
+
+Some evidence that the thesis should contain could not be produced from the material that exists today, and it has deliberately not been invented. The team must supply it before the final submission.
+
+\begin{itemize}[nosep]
+  \item Screenshots of the order confirmation page, the receipt and the result of the order tracking page. These screens appear only after an order has been placed. The captures of the checkout in \chapref{ch:impl} stop before the final order button, because no order and no payment may be submitted for a screenshot, so these three screens are still to be captured from a real test order. The Safepay payment page itself belongs to the payment provider and is not captured either.
+  \item A browser capture of the test run of 14 December 2026. The earlier captures show older test counts and are not used; the result lines of the run are quoted in this chapter instead.
+  \item A set of room photographs with labelled windows, doors and floor, so that the accuracy of the room detection can be measured.
+  \item The training log and the evaluation figures of the furniture classifier, and its weight file.
+  \item The Turnitin plagiarism report of the final version of the thesis.
+\end{itemize}
+

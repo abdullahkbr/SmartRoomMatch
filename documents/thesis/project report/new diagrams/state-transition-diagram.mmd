@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> BrowsingProducts
+  BrowsingProducts --> ViewingProduct: select product
+  ViewingProduct --> UploadingRoomPhoto: scan room
+  UploadingRoomPhoto --> AnalysingRoom: photo valid
+  AnalysingRoom --> ViewingRecommendations: analysis complete
+  ViewingRecommendations --> ManagingShoppingCart: add furniture
+  ManagingShoppingCart --> Checkout: proceed
+  Checkout --> TrackingOrder: order placed
+  TrackingOrder --> [*]

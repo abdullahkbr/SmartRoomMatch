@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Receipt — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/checkout.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/receipt.css?v=2" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <div class="container" style="padding-top: 1.25rem">
+      <div data-back-mount></div>
+    </div>
+
+    <main class="receipt-wrap" id="receipt-root" aria-live="polite">
+      <p class="empty-state">Loading your receipt…</p>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script type="module">
+      import { renderNavbar, initNavbar } from "../assets/js/components/navbar.js?v=5";
+      import { initTheme } from "../assets/js/utils/theme.js";
+      import { renderFooter } from "../assets/js/components/footer.js";
+      import { initReceiptPage } from "../assets/js/pages/receiptPage.js";
+
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar("", "pages");
+      document.getElementById("footer-root").innerHTML = renderFooter("pages");
+      initNavbar();
+      initReceiptPage("receipt-root");
+    </script>
+  </body>
+</html>

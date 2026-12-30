@@ -1,9 +1,4 @@
-"""
-Exception hierarchy for the 30% milestone.
-
-Trimmed from the full FYP design — only what upload validation and
-image processing actually need.
-"""
+"""Exception hierarchy for the 30% milestone."""
 
 
 class AppError(Exception):
@@ -31,6 +26,14 @@ class FileTooLargeError(ValidationError):
 
 class ImageQualityError(ValidationError):
     error_code = "image_quality_rejected"
+
+
+class InvalidRoomDimensionsError(ValidationError):
+    error_code = "invalid_room_dimensions"
+
+
+class InvalidCornersError(ValidationError):
+    error_code = "invalid_corners"
 
 
 class NotFoundError(AppError):

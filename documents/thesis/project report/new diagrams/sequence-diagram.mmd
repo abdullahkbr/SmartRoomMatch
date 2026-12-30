@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor Customer
+  participant UI as Scanner UI
+  participant API as FastAPI /upload
+  participant IP as ImageProcessor
+  participant RS as RecommendationService
+  participant DB as PostgreSQL
+  Customer->>UI: Select and submit room photo
+  UI->>API: POST /api/upload
+  API->>IP: process(image, filters)
+  IP->>IP: validate, detect, map room
+  IP->>RS: rank and fit-check products
+  RS->>DB: read visible products
+  DB-->>RS: product records
+  RS-->>IP: recommendations
+  IP-->>API: processed scene response
+  API-->>UI: recommendations and 3D data
+  UI-->>Customer: display 3D preview and results
