@@ -1,15 +1,17 @@
 # Deploy the RoomFit backend free: Hugging Face Space + Neon database
 
-The backend runs in a **Hugging Face Space on the free CPU tier** and keeps its data in a **Neon** PostgreSQL database
-(free, no card needed). The website stays on Netlify.
+The backend runs in a **Hugging Face Space** and keeps its data in a **Neon** PostgreSQL database (free, no card
+needed). The website stays on Netlify.
 
-Docker Spaces are paid on some accounts, so the default here is a **Gradio SDK Space**: Hugging Face runs
-`space_app.py`, which starts the FastAPI backend on port 7860. The Space does not use Gradio itself. (If your account
-has Docker Spaces, run `prepare_space.ps1 -Mode docker` instead and choose the Docker SDK.)
+A **free** Hugging Face account can only create Gradio Spaces on **ZeroGPU** hardware: Docker Spaces are marked paid and
+switching to cpu-basic needs a PRO subscription. So the default here is a **Gradio SDK Space** on ZeroGPU. Hugging Face
+runs `space_app.py`, which starts the FastAPI backend and mounts a small Gradio status page at `/ui`. ZeroGPU insists on
+one `@spaces.GPU` function, so `space_app.py` has a no-op one; the backend itself runs on CPU and never uses the GPU.
+(If your account has Docker Spaces, run `prepare_space.ps1 -Mode docker` instead and choose the Docker SDK.)
 
-> This has not been run on Hugging Face yet. The package list was checked with `pip install --dry-run` (no conflicts),
-> but the first build on Hugging Face is the real test. If the build log shows an error, send the last lines of it.
-> Choose hardware **CPU basic (free)** when creating the Space, not ZeroGPU.
+> **Status:** deployed and checked on 30 to 31 December 2026. The Space reaches *Running*, `/docs` and `/api/products`
+> answer, 293 products come from Neon, CORS works for the Netlify site, and the shop pages load in a browser. The
+> Dockerfile (Docker mode) has not been built.
 
 ## Limits of the free plan
 
@@ -40,6 +42,16 @@ has Docker Spaces, run `prepare_space.ps1 -Mode docker` instead and choose the D
    The `set` line is only for that window; it does not touch `backend\.env`. Seeding writes **only to Neon**. It loads
    the product list from `backend/storage/catalog_manifest.json`, so no customer data from your laptop is copied.
 
+4. **Give the products a stock.** The seed leaves every product at stock 0, which makes the shop show everything as
+   unavailable and leaves the home page's featured row empty. In the same window:
+
+   ```
+   venv\Scripts\python.exe -m scripts.set_stock --missing 10 --yes
+   ```
+
+   (10 units each is only a demo value. `--show` prints the current stock; see `scripts/set_stock.py` for per-type and
+   per-product options.)
+
 ## 2. Build the Space folder
 
 ```
@@ -52,8 +64,9 @@ thumbnails. It never includes `.env` or `.glb` models. The script is safe to run
 
 ## 3. Create the Space
 
-1. Sign up at <https://huggingface.co>. Create a **New Space**: any name (for example `roomfit-backend`), SDK **Gradio** (template **Blank**),
-   hardware **CPU basic (free)**, visibility **Public** or Private.
+1. Sign up at <https://huggingface.co>. Create a **New Space**: any name (for example `roomfit-backend`), SDK **Gradio** (template **Blank**).
+   Leave the hardware on **ZeroGPU** (the only free choice; cpu-basic needs PRO). Visibility **Public**, because the
+   website calls the API from the browser and a private Space would refuse it.
 2. Create an access token with **write** permission (Settings, Access Tokens). Use it as the password when git asks.
 3. Push the folder:
 
@@ -102,3 +115,23 @@ export const API_BASE = "https://YOUR_USER-roomfit-backend.hf.space";
 
 Commit and push to `main`. Netlify redeploys by itself. Then open the Netlify site and try a product, the scanner and a
 Cash on Delivery order.
+
+## Troubleshooting and things to know
+
+- **Space status** (no login needed for a public Space): `https://huggingface.co/api/spaces/YOUR_USER/roomfit-backend`
+  shows the `stage` (`BUILDING`, `RUNNING`, `RUNTIME_ERROR`) and the last error.
+- **A public Space shows its errors to everyone.** If a secret holds the wrong thing, the error message prints it. A
+  `DATABASE_URL` that is not a valid URL made SQLAlchemy print the text it could not parse, so a password pasted into the
+  wrong secret appeared in public. Paste each value into its own secret, and treat anything that appeared in an error as
+  leaked and replace it.
+- **Admin login says "Incorrect password."** The `ADMIN_PASSWORD` secret holds something else. Hugging Face never shows a
+  secret's value again, so re-enter it (and keep a copy of it yourself).
+- **Shop shows "Loading" or no products.** Open the browser console. A `Cannot reach the backend` or CORS message means
+  `API_BASE` or `CORS_ORIGINS` is wrong; the Space sleeping gives a slow first answer. A page with no products and no
+  error usually means every product has stock 0 (step 1.4).
+- **`git push` of images or `.pt` files to the Space.** Hugging Face rejects binary files sent as plain git, so the folder
+  contains a `.gitattributes` that sends them through Git LFS (install `git-lfs` first). Put the access token **in the
+  push URL** (`https://USER:TOKEN@huggingface.co/spaces/USER/NAME`). Sending it as an `http.extraHeader` makes git-lfs
+  forward it to Amazon S3, which answers *Client error*.
+- **Port.** `space_app.py` prints which port it tries (`[space_app] port ...`) in the Space log and takes the first free one.
+- **Access tokens.** Use a token only for the push, then delete it in Hugging Face, Settings, Access Tokens.

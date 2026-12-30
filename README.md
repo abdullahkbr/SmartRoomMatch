@@ -9,6 +9,12 @@
 Upload a photo of your room, let the system find the floor and the empty space, then shop furniture
 that really fits and see it placed in a 3D copy of your room.
 
+### 🌐 Live demo: [smartroommatch.netlify.app](https://smartroommatch.netlify.app/)
+
+[![Website on Netlify](https://img.shields.io/badge/Website-Netlify-00C7B7?logo=netlify&logoColor=white)](https://smartroommatch.netlify.app/)
+[![API on Hugging Face](https://img.shields.io/badge/API-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=black)](https://abd1231231-roomfit-backend.hf.space/docs)
+![Database on Neon](https://img.shields.io/badge/Database-Neon%20Postgres-00E599?logo=postgresql&logoColor=black)
+
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1?logo=postgresql&logoColor=white)
@@ -19,6 +25,7 @@ that really fits and see it placed in a 3D copy of your room.
 **Final Year Project · COMSATS University Islamabad, Abbottabad Campus**
 *Official title: Augmented Reality Integrated E-Commerce Platform for Furniture*
 
+[Live demo](#-live-demo-and-deployment) ·
 [What it does](#-what-it-does) ·
 [Screenshots](#-screenshots) ·
 [How it works](#-how-it-works) ·
@@ -210,6 +217,7 @@ flowchart TB
 | Database | PostgreSQL |
 | Vision and AI | OpenCV, ArUco, Ultralytics YOLOv8-seg, SegFormer (ADE20K), OpenCLIP, optional Gemini, Groq and Hugging Face |
 | Payments | Cash on Delivery, Safepay |
+| Hosting (demo) | Netlify (website), Hugging Face Space (backend), Neon (PostgreSQL) |
 | Tests | pytest (backend), Node test runner (website), Vitest (mobile) |
 
 ---
@@ -237,6 +245,51 @@ smartroomfit/
 ├── documents/      thesis, diagrams, presentations, design notes
 └── docs/readme/    images used by this README
 ```
+
+---
+
+## 🌐 Live demo and deployment
+
+The demo runs on three free services:
+
+| Part | Where | Address |
+|---|---|---|
+| Website | Netlify | <https://smartroommatch.netlify.app/> |
+| Backend (FastAPI) | Hugging Face Space | <https://abd1231231-roomfit-backend.hf.space> (API documentation at `/docs`) |
+| Database | Neon (PostgreSQL) | private connection string, held as a Space secret |
+
+```mermaid
+flowchart LR
+    U["Browser"] --> N["Netlify<br/>static website"]
+    N -- "fetch, HTTPS + CORS" --> H["Hugging Face Space<br/>FastAPI backend"]
+    H --> D[("Neon<br/>PostgreSQL")]
+    M["Mobile app<br/>(Expo)"] -. "same API" .-> H
+```
+
+**Try it:** open the website, browse the 293 products, add a piece to the cart and check out with **Cash on Delivery**,
+or upload a room photo in the scanner. The demo database is seeded from `backend/storage/catalog_manifest.json`, every
+product has a stock of 10, and orders you place are stored in that database.
+
+**How it is wired**
+
+- **Website:** `frontend/` is published as it is (Netlify: base directory `frontend`, no build command). The backend
+  address is one line, `API_BASE` in `frontend/config.js`. A push to `main` redeploys the site.
+- **Backend:** runs in a Space made with the Gradio SDK on the free **ZeroGPU** hardware, because free accounts cannot use
+  Docker Spaces or cpu-basic. `space_app.py` starts the FastAPI app and mounts a small status page at `/ui`; the backend
+  itself runs on CPU and never uses the GPU.
+- **Configuration:** set as Space secrets and variables, never committed: `DATABASE_URL`, `ADMIN_PASSWORD`,
+  `CORS_ORIGINS` (the Netlify address), `FRONTEND_URL`, `DEBUG`, `MAIL_ENABLED`.
+- **Redeploy the backend:** run `deploy/huggingface/prepare_space.ps1`, then push the folder it creates to the Space.
+  Full steps, including the Neon setup and the troubleshooting notes, are in
+  [`deploy/huggingface/README.md`](deploy/huggingface/README.md).
+
+**What to expect from a free demo**
+
+- A Space that nobody has opened for a while sleeps. The first request can take a minute; later ones are fast.
+- Room photos you upload are kept on the Space's disk, which is wiped when it restarts. Products, accounts and orders live
+  in the database and stay.
+- Safepay does not work (provider issue, see [Project status](#-project-status-and-known-limits)). Use Cash on Delivery.
+- The 3D furniture models are not deployed, so the 3D room shows size boxes instead of the real models.
 
 ---
 
@@ -278,8 +331,9 @@ cd frontend
 python -m http.server 5500
 ```
 
-Open <http://localhost:5500>. The backend address is a single line in `frontend/config.js` (`API_BASE`). Add the
-website's address to `CORS_ORIGINS` in the backend `.env`.
+Open <http://localhost:5500>. The backend address is a single line in `frontend/config.js` (`API_BASE`). In the
+repository it points at the **deployed backend** (the Hugging Face Space). To use your own backend, change it to
+`http://127.0.0.1:8000` and add the website's address (`http://localhost:5500`) to `CORS_ORIGINS` in the backend `.env`.
 
 ### 3. Mobile app
 
@@ -298,7 +352,8 @@ listen on all interfaces:
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Restart Expo after changing `.env`, because Expo reads `EXPO_PUBLIC_*` values at start-up.
+To use the deployed backend instead, set it to `https://abd1231231-roomfit-backend.hf.space`; no local backend is needed
+then. Restart Expo after changing `.env`, because Expo reads `EXPO_PUBLIC_*` values at start-up.
 
 ---
 
@@ -364,6 +419,8 @@ Being clear about what has and has not been proven:
   method to demonstrate.**
 - **The mobile app has not been tested on a phone.** It compiles, type-checks, exports for Android and passes its unit
   tests, but camera, gallery, 3D rendering and touch gestures have not been verified on a real device.
+- **The demo hosting is free-tier.** The backend Space sleeps when idle and loses uploaded photos on restart, and the
+  database is a free Neon project. Fine for a demonstration, not for real traffic.
 - **3D furniture models are not in this repository.** See the next section. Where a model is missing, the 3D room shows
   a size box for that piece. The mobile app also shows size boxes for any model over 12 MB.
 - **Room size from a single photo is an estimate.** Sizes of zones the photo does not show are marked as estimated in
