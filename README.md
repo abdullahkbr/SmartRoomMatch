@@ -1,238 +1,405 @@
-# RoomFit (formerly SmartRoomMatch)
+<div align="center">
 
-Official FYP title: *Augmented Reality Integrated E-Commerce Platform for Furniture*.
-The sections below are the original 30% milestone notes, kept for the record.
+<img src="docs/readme/banner.jpg" alt="RoomFit: room-first furniture shopping" width="100%">
 
-## 30% Milestone notes
+# RoomFit
 
-**FYP | COMSATS University Islamabad, Abbottabad Campus**
-**Supervisor: Ms. Hifza Ali | Submission: July 13, 2026**
+### Find furniture that fits your space.
+
+Upload a photo of your room, let the system find the floor and the empty space, then shop furniture
+that really fits and see it placed in a 3D copy of your room.
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1?logo=postgresql&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-3D%20room-000000?logo=threedotjs&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo%20SDK%2058-React%20Native-000020?logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-mobile-3178C6?logo=typescript&logoColor=white)
+
+**Final Year Project · COMSATS University Islamabad, Abbottabad Campus**
+*Official title: Augmented Reality Integrated E-Commerce Platform for Furniture*
+
+[What it does](#-what-it-does) ·
+[Screenshots](#-screenshots) ·
+[How it works](#-how-it-works) ·
+[Architecture](#-architecture) ·
+[Run it](#-run-it-locally) ·
+[Status](#-project-status-and-known-limits)
+
+</div>
 
 ---
 
-## 30% Scope (per committee feedback)
+## ✨ What it does
 
-| # | Task | Status |
-|---|------|--------|
-| 1 | Store — product catalog with category filter | ✅ Done |
-| 2 | Picture upload — drag & drop, validation | ✅ Done |
-| 3 | Image processing — OpenCV preprocess + ArUco marker detection | ✅ Done |
-| 4 | Gemini AI — minimal secondary room description | ✅ Done |
+Most furniture sites show a sofa and leave you to guess whether it fits. RoomFit starts from **your room**.
 
-**Explicitly out of scope for 30%:** signup/auth, MongoDB, room view, lighting effects, dimension estimation, recommendation engine.
+1. You upload one photo of your room and tell us its size.
+2. The system checks the photo, finds the floor, the walls, doors, windows and the furniture already there.
+3. It works out the **empty zones** on the floor and ranks the catalogue by what fits each zone, your budget and your colour.
+4. It builds a **3D model of your room at real size** and places furniture in it. You can move, rotate, replace and remove pieces, and every move is checked against walls, door swings, windows and other furniture.
+5. You save the design, add the pieces to your cart and check out.
+
+RoomFit comes as a **website** and a **mobile app** (Expo, Android), both using the same FastAPI backend.
 
 ---
 
-## Project Structure
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/readme/home.jpg" alt="RoomFit home page" width="85%"><br>
+  <sub><b>Home</b> · shop by room, featured pieces with a 3D badge, and a direct route into the room scanner</sub>
+</p>
+
+<p align="center">
+  <img src="docs/readme/catalogue.jpg" alt="Furniture catalogue" width="85%"><br>
+  <sub><b>Catalogue</b> · browse and filter the whole range</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/readme/scanner.jpg" alt="Room scanner"><br>
+      <sub><b>Room scanner</b> · photo, room type, budget, colour and room size</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/readme/analysis.png" alt="Analysis progress"><br>
+      <sub><b>Live analysis</b> · six steps with real progress while the server works</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/readme/room-3d.png" alt="3D room view"><br>
+      <sub><b>3D room</b> · the photo turned into a real-size room with detected zones</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/readme/floor-plan.png" alt="Top view floor plan"><br>
+      <sub><b>Top view</b> · true-scale floor plan with a one-foot grid</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/readme/empty-spaces.png" alt="Empty spaces and furniture that fits"><br>
+      <sub><b>Empty spaces</b> · what fits each zone, with the space left over</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/readme/product.jpg" alt="Product details"><br>
+      <sub><b>Product page</b> · size, colours, specifications and reviews</sub>
+    </td>
+  </tr>
+</table>
+
+> Screenshots were taken from the website during development. The mobile app has not been captured yet
+> (see [Project status](#-project-status-and-known-limits)).
+
+---
+
+## 🧩 Features
+
+| Area | What you get |
+|---|---|
+| **Room scanner** | JPG/PNG upload with validation, live progress, optional room size, colour and budget preferences |
+| **Photo analysis** | ArUco marker scale, YOLOv8 object detection, SegFormer scene parsing (floor, walls, doors, windows), camera pose and floor measurement |
+| **Recommendations** | CLIP-based ranking, filtered by room type, budget, colour and a real fit check against each empty zone |
+| **3D room** | Textured room built at real size, drag/rotate/replace/remove furniture, collision checks against walls, door swings, windows and other pieces, auto-arrange |
+| **Shopping** | Catalogue, product pages with 3D badge, cart, discounts and coupons, reviews |
+| **Checkout** | Cash on Delivery and Safepay, order tracking by phone number, printable receipts |
+| **Accounts** | Sign up and sign in, phone verification with a one-time code, favourites, saved designs, account settings |
+| **Admin** | Orders, products, discounts, analytics and payment status |
+| **Safety** | Rate limiting, escaped e-mail templates, expiry of unpaid orders with stock restored |
+| **Mobile app** | Shop, cart, COD and Safepay checkout, sign in, order history and tracking, favourites, scanner (camera and gallery), 3D room viewer, saved designs, account settings |
+
+---
+
+## 🔄 How it works
+
+### From a photo to a furnished room
+
+```mermaid
+flowchart TD
+    A["Shopper picks room type, budget,<br/>room size and a photo"] --> B["Upload with progress"]
+    B --> C{"Valid photo?"}
+    C -- "no" --> X["Clear error, try again"]
+    C -- "yes" --> D["Save original, decode, resize"]
+    D --> E["Detect ArUco markers and<br/>existing furniture (YOLOv8)"]
+    E --> F["Scene parsing: floor, walls,<br/>windows, doors (SegFormer)"]
+    F --> G["Floor measurement, free space,<br/>camera pose"]
+    G --> H["Rank catalogue with CLIP, filter by room,<br/>budget, colour and fit"]
+    H --> I["Result: empty zones, recommendations"]
+    I --> J["Build the 3D room at real size"]
+    J --> K["Auto-arrange one group of fitting<br/>furniture per empty zone"]
+    K --> L["Shopper edits: move, rotate,<br/>replace, remove (collision-checked)"]
+    L --> M["Save design, add to cart, check out"]
+```
+
+### Placement rules in the 3D editor
+
+Every move and rotation is tested before it is accepted. A piece is kept inside the room, away from walls and
+other furniture, clear of door swings and window strips, and, when your photo showed furniture already there,
+with walking space left around it. If a spot is not allowed, the piece is moved to the nearest free spot or the
+move is refused.
+
+### Order and payment flow
+
+```mermaid
+flowchart LR
+    C["Cart"] --> Q["Order quote<br/>(price and discount)"]
+    Q --> P{"Payment method"}
+    P -- "Cash on Delivery" --> O1["Order placed,<br/>pay on delivery"]
+    P -- "Safepay" --> O2["Order placed,<br/>waiting for payment"]
+    O2 --> S{"Paid within 30 min?"}
+    S -- "yes" --> PAID["Marked paid"]
+    S -- "no" --> EXP["Expired, stock restored"]
+    O1 --> T["Track order by number and phone, receipt"]
+    PAID --> T
+```
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart TB
+    subgraph Clients
+        W["Website<br/>HTML, CSS, JavaScript, Three.js"]
+        M["Mobile app<br/>Expo, React Native, TypeScript"]
+    end
+
+    subgraph Backend["FastAPI backend"]
+        API["REST API<br/>products, upload, room3d, layout,<br/>orders, payments, account, admin"]
+        subgraph Vision["Room analysis"]
+            V1["Image validator"]
+            V2["ArUco markers"]
+            V3["YOLOv8-seg"]
+            V4["SegFormer scene parser"]
+            V5["Floor metrology and free space"]
+        end
+        subgraph Recs["Recommendation and 3D"]
+            R1["CLIP ranking and fit checks"]
+            R2["3D room builder"]
+            R3["Layout auto-arrange"]
+        end
+        BG["Background job<br/>expires unpaid orders every 60 s"]
+        MAIL["E-mail and SMS one-time codes"]
+    end
+
+    DB[("PostgreSQL")]
+    FS[("File storage<br/>uploads and processed images")]
+    SP["Safepay<br/>(payment provider)"]
+    AI["Optional cloud AI<br/>Gemini, Groq, Hugging Face"]
+
+    W --> API
+    M --> API
+    API --> Vision
+    API --> Recs
+    API --> DB
+    API --> FS
+    API --> MAIL
+    API --> SP
+    Vision -.-> AI
+    BG --> DB
+```
+
+### Tech stack
+
+| Layer | Technology |
+|---|---|
+| Website | HTML, CSS, vanilla JavaScript (ES modules), Three.js for the 3D room |
+| Mobile app | Expo SDK 58, React Native 0.88, React 19, TypeScript, React Navigation, `expo-gl` + Three.js, `expo-camera`, `expo-image-picker`, SecureStore |
+| Backend | Python 3.12, FastAPI, Uvicorn, SQLAlchemy, Pydantic |
+| Database | PostgreSQL |
+| Vision and AI | OpenCV, ArUco, Ultralytics YOLOv8-seg, SegFormer (ADE20K), OpenCLIP, optional Gemini, Groq and Hugging Face |
+| Payments | Cash on Delivery, Safepay |
+| Tests | pytest (backend), Node test runner (website), Vitest (mobile) |
+
+---
+
+## 📁 Project structure
 
 ```
-SmartRoomMatch/
-├── README.md
-├── backend/                     # FastAPI server (Python)
+smartroomfit/
+├── backend/        FastAPI server
 │   ├── app/
-│   │   ├── main.py              # App factory / entry point
-│   │   ├── config.py            # Settings (.env)
-│   │   ├── api/                 # HTTP routes: products, upload, classify, orders, reviews, feedback, admin, events
-│   │   ├── services/            # Business logic: AI ensemble, CLIP, detection, recommendations, mailer,
-│   │   │                        #   3D room reconstruction (room_3d_service), auto-arrange (layout_service)
-│   │   ├── cv/                  # Computer vision: camera pose, depth, free space, metrology, scene parse, GLB, zones
-│   │   ├── db/                  # PostgreSQL models, session, seed
-│   │   ├── data/                # Static catalog, colours, furniture types
-│   │   ├── security/            # Admin auth
-│   │   └── core/                # Exceptions + error handlers
-│   ├── tests/                   # Real pytest unit tests (run: pytest)
-│   ├── scripts/                 # Maintenance tools (build catalog, thumbnails, stock, metrology check)
-│   │   └── debug/               # One-off debugging scripts (not tests) - run from backend/
-│   ├── storage/                 # Runtime data: uploads, processed, cutouts, products, trained_model
-│   ├── logs/
-│   ├── requirements.txt, pytest.ini, .env.example, start.bat
-│   └── yolov8n*.pt              # YOLO weights
-├── frontend/                    # Static site (HTML/CSS/JS)
-│   ├── index.html               # Store home page
-│   ├── config.js                # API_BASE_URL
-│   ├── dev_server.py
-│   ├── pages/                   # about, admin, checkout, product-detail, products, scanner, room-view (3D), track-order
-│   ├── assets/
-│   │   ├── css/                 # One stylesheet per page + main.css
-│   │   ├── js/                  # api/, components/, pages/, utils/
-│   │   ├── images/              # beds, sofas, tables, icons, team
-│   │   ├── models/              # 3D .glb models by category
-│   │   ├── thumbnails/          # Rendered thumbnails by category
-│   │   └── hero/
-│   └── tools/                   # Thumbnail render harness
-├── backend/tools/gltf/          # glTF validator used by scripts/abo_pipeline.py (npm install)
-└── documents/                   # Academic and supporting files (not used at runtime)
-    ├── thesis/                  # Thesis, SRS/SDD, LaTeX project, COMSATS template
-    ├── presentations/           # FYP presentations and deck builder
-    ├── diagrams/                # UML / architecture / ER diagrams and their sources
-    └── guidance_notes/          # Committee guides, audits, developer notes
+│   │   ├── api/        routes: products, upload, room3d, layout, orders, payments, account, admin ...
+│   │   ├── services/   mailer, SMS, order expiry, recommendations, 3D room, layout
+│   │   ├── cv/         camera pose, depth, free space, metrology, scene parsing, zones
+│   │   ├── security/   customer auth, passwords, admin auth, rate limiting
+│   │   └── db/         models, session, seed
+│   ├── tests/          pytest suite
+│   └── start.bat       Windows launcher
+├── frontend/       website (static files, no build step)
+│   ├── pages/          shop, product, scanner, room view, checkout, account, admin ...
+│   ├── assets/js/      pages, components, API clients, geometry and pricing logic
+│   └── tests/          Node test suite
+├── mobile/         Expo / React Native app
+│   └── src/            api, auth, cart, checkout, payments, orders, favorites,
+│                       scanner, room (3D), designs, screens, components
+├── documents/      thesis, diagrams, presentations, design notes
+└── docs/readme/    images used by this README
 ```
 
 ---
 
-## Running the Project
+## 🚀 Run it locally
 
-### Step 1 — Backend
+### Requirements
+
+- Python 3.12, PostgreSQL, and a few GB of free disk and RAM (the backend loads vision models; the first start takes about 40 seconds)
+- a recent Node.js for the website tests and the mobile app
+
+### 1. Backend
 
 ```powershell
 cd backend
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-Copy the env file:
-```powershell
 copy .env.example .env
 ```
 
-Add your Gemini API key to `.env` (optional — marker detection works without it):
-```
-GEMINI_API_KEY=your_key_here
-```
+Open `backend\.env` and set at least `DATABASE_URL`, `ADMIN_PASSWORD` and `CORS_ORIGINS`. API keys for Gemini, Groq and
+Hugging Face are optional. Then start the server:
 
-Start the server:
 ```powershell
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Or just double-click `start.bat`.
+or double-click `start.bat`. Check it at <http://127.0.0.1:8000/docs>.
 
-Verify it's running:
-- http://127.0.0.1:8000 → `{"status": "ok"}`
-- http://127.0.0.1:8000/docs → interactive API documentation
+> Starting the backend runs a sweep that expires overdue unpaid Safepay orders and restores their stock, so it writes
+> to whichever database `DATABASE_URL` points at. Use a test database while developing.
 
-### Step 2 — Frontend
+### 2. Website
 
-Open a second terminal:
+The website is static. In a second terminal:
+
 ```powershell
 cd frontend
 python -m http.server 5500
 ```
 
-Open http://localhost:5500 in your browser.
+Open <http://localhost:5500>. The backend address is a single line in `frontend/config.js` (`API_BASE`). Add the
+website's address to `CORS_ORIGINS` in the backend `.env`.
 
----
-
-## API Endpoints
-
-| Method | URL | Description |
-|--------|-----|-------------|
-| `GET` | `/` | Health check |
-| `GET` | `/api/products` | All products (optional `?category=` filter) |
-| `GET` | `/api/products/categories` | List of category names |
-| `GET` | `/api/products/{id}` | Single product |
-| `POST` | `/api/upload` | Upload room image → validate → process → detect markers |
-| `GET` | `/uploads/{filename}` | Serve original uploaded image |
-| `GET` | `/processed/{filename}` | Serve processed/annotated image |
-| `GET` | `/api/room3d/suggest/{upload_id}` | Pre-filled far-wall corners + vanishing point for the 3D room picker |
-| `POST` | `/api/room3d` | Build the textured 3D room at real size (W×L×H in ft or m + far-wall corners) |
-| `POST` | `/api/layout/auto` | Auto-arrange catalog furniture that fits each empty zone |
-| `POST` | `/api/layout/{upload_id}` | Save the shopper's edited 3D layout |
-| `GET` | `/api/layout/{upload_id}` | Load a saved 3D layout |
-
-The 3D room view, multi-zone detection and layout editor are documented in
-`documents/guidance_notes/understand the project/ROOM_3D_LAYOUT.md` (coordinate convention, algorithms, limitations).
-
-### POST /api/upload — Response Example
-
-```json
-{
-  "upload_id": "a1b2c3d4...",
-  "filename": "room.jpg",
-  "original_image_url": "/uploads/a1b2c3d4_original.jpg",
-  "processed_image_url": "/processed/a1b2c3d4_processed.jpg",
-  "markers": {
-    "found": true,
-    "count": 1,
-    "ids": [23]
-  },
-  "gemini_description": "This appears to be a modern living room with neutral tones...",
-  "file_size_bytes": 234567,
-  "message": "1 ArUco marker(s) detected — IDs: [23]"
-}
-```
-
----
-
-## Running Unit Tests
+### 3. Mobile app
 
 ```powershell
+cd mobile
+npm install
+copy .env.example .env
+npx expo start
+```
+
+In `mobile\.env` set `EXPO_PUBLIC_API_BASE_URL` to your computer's **Wi-Fi address**, for example
+`http://192.168.1.10:8000`. `localhost` and `127.0.0.1` mean the phone itself, not your computer. The backend must then
+listen on all interfaces:
+
+```powershell
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Restart Expo after changing `.env`, because Expo reads `EXPO_PUBLIC_*` values at start-up.
+
+---
+
+## 🔌 API overview
+
+Interactive documentation is served at `/docs`. The main groups are:
+
+| Group | Examples |
+|---|---|
+| Catalogue | `GET /api/products`, `GET /api/products/categories`, `GET /api/products/colors` |
+| Scanner | `POST /api/upload`, `GET /api/upload/progress/{id}` |
+| 3D room | `GET /api/room3d/suggest/{upload_id}`, `POST /api/room3d` |
+| Layout | `POST /api/layout/auto`, `POST` and `GET /api/layout/{upload_id}` |
+| Orders | `POST /api/orders`, `GET /api/orders/track`, `GET /api/orders/{id}/receipt` |
+| Payments | `POST /api/payment/safepay/{order_id}/start`, `GET /api/payment/safepay/{order_id}/status` |
+| Account | `GET` and `PATCH /api/account/me`, `/api/account/favorites`, `/api/account/designs`, `/api/account/password` |
+| Verification | phone one-time codes (`/api/verification/...`) |
+| Admin | `/api/admin/...` for orders, products, discounts and analytics |
+
+The room geometry, zone detection and layout editor are explained in
+`documents/guidance_notes/understand the project/ROOM_3D_LAYOUT.md`.
+
+---
+
+## 🧪 Tests
+
+```powershell
+# Backend
 cd backend
 venv\Scripts\activate
 pytest tests/ -v
+
+# Website
+cd frontend
+node --test tests/*.test.mjs
+
+# Mobile app
+cd mobile
+npm run typecheck
+npm test
 ```
 
-Expected output: **18 passed**.
+Last run of the automated checks that do not need a server or a phone:
 
-Tests cover: ImageValidator (8 cases), static catalog integrity (8 cases), MarkerDetector init and blank-image detection (2 cases).
+| Suite | Result |
+|---|---|
+| Mobile unit tests (Vitest) | 475 passed, 0 failed (31 files) |
+| Mobile type check (`tsc --noEmit`) | 0 errors |
+| Mobile Expo Doctor | 20 of 20 checks passed |
+| Mobile Android export | bundled successfully |
+| Website tests (Node) | 233 passed, 0 failed |
+
+Some backend tests need a PostgreSQL database; see `backend/tests/` for details.
 
 ---
 
-## Processing Pipeline (POST /api/upload)
+## 📌 Project status and known limits
 
-```
-Browser
-  │  multipart/form-data { file: <image> }
-  ▼
-POST /api/upload
-  │
-  ├─ 1. ImageValidator.validate()
-  │      • Content-type check (JPEG / PNG / WEBP only)
-  │      • Extension check
-  │      • Size check (≤ 10 MB)
-  │      • PIL integrity + minimum resolution (200×200 px)
-  │      Raises: UnsupportedFileTypeError | FileTooLargeError | ImageQualityError
-  │
-  ├─ 2. Save original → storage/uploads/{uuid}_original.jpg
-  │
-  ├─ 3. OpenCV preprocessing
-  │      • Resize (cap at 1280px wide, preserve aspect ratio)
-  │      • GaussianBlur (3×3) — noise reduction
-  │      • convertScaleAbs (alpha=1.15, beta=10) — brightness/contrast
-  │
-  ├─ 4. ArUco marker detection (DICT_4X4_50)
-  │      • cv2.aruco.ArucoDetector.detectMarkers()
-  │      • If found: draw bounding box, corner dots, ID label overlay
-  │      • If not found: draw "No ArUco markers detected" watermark
-  │
-  ├─ 5. Save processed → storage/processed/{uuid}_processed.jpg
-  │
-  └─ 6. GeminiService.describe() [optional, skips if no API key]
-         • Sends original image + bounded prompt
-         • Returns 2-3 sentence plain-text description
-         • Non-fatal: pipeline continues even if Gemini fails
-```
+Being clear about what has and has not been proven:
+
+- **Safepay is unresolved.** The Safepay sandbox returned HTTP 404 on its order-init call, so RoomFit answered 502 when
+  starting a payment. This is a provider-side problem that has not been fixed. **Cash on Delivery is the payment
+  method to demonstrate.**
+- **The mobile app has not been tested on a phone.** It compiles, type-checks, exports for Android and passes its unit
+  tests, but camera, gallery, 3D rendering and touch gestures have not been verified on a real device.
+- **3D furniture models are not in this repository.** See the next section. Where a model is missing, the 3D room shows
+  a size box for that piece. The mobile app also shows size boxes for any model over 12 MB.
+- **Room size from a single photo is an estimate.** Sizes of zones the photo does not show are marked as estimated in
+  the interface.
+- **Mobile editing limits.** Back-wall corners cannot be dragged and empty zones cannot be edited on the phone.
+
+### 3D models (.glb) are not in this repository
+
+The furniture 3D models (`.glb` files, about 7 GB in total, 445 files) are excluded by `.gitignore` because a
+repository this large cannot be pushed to GitHub in one go. Everything else (backend, website, mobile app, thesis
+documents) is included.
+
+- **Where they live:** `frontend/assets/models/`, `frontend/assets/models-abo/` and the product folders under
+  `frontend/assets/images/` (for example `images/v2/tables/`).
+- **Where to get them:** the original project repository (`AIZAZULLAH10/fyp-for-me`, branch `feature/3d-room-layout`)
+  still contains them. Clone it, or copy the same folders from the project backup, and keep the same folder names.
+  A sparse checkout may leave `models/` and `images/v2/` out of a clone, so check with `git sparse-checkout list`.
+- **Without them:** the website and the mobile app still run. Product photos that are plain images are included.
+- **Adding models back:** put the `.glb` files into the folders above. Git ignores them, so they will not appear as
+  changes.
 
 ---
 
-## ArUco Marker Setup (for demo)
+## 📚 Documents
 
-The system uses `DICT_4X4_50` (same as `marker23.png` already in the project).
-To generate a new marker:
-
-```python
-python generate_marker.py
-```
-
-Print the generated `marker23.png`, place it visibly in the room photo, then upload.
+Thesis chapters, UML and data-flow diagrams, the database diagram and presentation slides are in
+[`documents/`](documents/). Notes on how the room geometry and layout work are in
+`documents/guidance_notes/`.
 
 ---
 
-## 3D models (.glb) are not in this repository
+<div align="center">
 
-The furniture 3D models (`.glb` files, about 7 GB in total, 445 files) are excluded by `.gitignore`
-because a repository this large cannot be pushed to GitHub in one go. Everything else (backend,
-website, mobile app, thesis documents) is included.
+**RoomFit** · Final Year Project · COMSATS University Islamabad, Abbottabad Campus
+Supervisor: Ms. Hifza Ali
 
-- **Where they live:** `frontend/assets/models/`, `frontend/assets/models-abo/` and the product
-  folders under `frontend/assets/images/` (for example `images/v2/tables/`).
-- **Where to get them:** the original project repository (`AIZAZULLAH10/fyp-for-me`, branch
-  `feature/3d-room-layout`) still contains them. Clone it, or copy the same folders from the project
-  backup, and keep the same folder names. Note that `models/` and `images/v2/` may be left out of a
-  clone by a sparse checkout, so check them with `git sparse-checkout list`.
-- **Without them:** the website and the mobile app still run. Product photos that are plain images
-  are included. Where a model is missing, the 3D room view shows a size box for that piece instead
-  of the real furniture model. The mobile app also shows size boxes for any model over 12 MB.
-- **Adding models back:** put the `.glb` files into the folders above. Git ignores them, so they
-  will not appear as changes.
+<sub>RoomFit was formerly called SmartRoomMatch.</sub>
+
+</div>
