@@ -31,7 +31,7 @@ that really fits and see it placed in a 3D copy of your room.
 [How it works](#-how-it-works) ·
 [Architecture](#-architecture) ·
 [Run it](#-run-it-locally) ·
-[Status](#-project-status-and-known-limits)
+[Team](#-team)
 
 </div>
 
@@ -96,8 +96,7 @@ RoomFit comes as a **website** and a **mobile app** (Expo, Android), both using 
   </tr>
 </table>
 
-> Screenshots were taken from the website during development. The mobile app has not been captured yet
-> (see [Project status](#-project-status-and-known-limits)).
+> Screenshots were taken from the website during development. The mobile app has not been captured yet.
 
 ---
 
@@ -288,7 +287,7 @@ product has a stock of 10, and orders you place are stored in that database.
 - A Space that nobody has opened for a while sleeps. The first request can take a minute; later ones are fast.
 - Room photos you upload are kept on the Space's disk, which is wiped when it restarts. Products, accounts and orders live
   in the database and stay.
-- Safepay does not work (provider issue, see [Project status](#-project-status-and-known-limits)). Use Cash on Delivery.
+- Safepay does not work (a problem on the payment provider's side). Use Cash on Delivery.
 - The 3D furniture models are not deployed, so the 3D room shows size boxes instead of the real models.
 
 ---
@@ -410,24 +409,7 @@ Some backend tests need a PostgreSQL database; see `backend/tests/` for details.
 
 ---
 
-## 📌 Project status and known limits
-
-Being clear about what has and has not been proven:
-
-- **Safepay is unresolved.** The Safepay sandbox returned HTTP 404 on its order-init call, so RoomFit answered 502 when
-  starting a payment. This is a provider-side problem that has not been fixed. **Cash on Delivery is the payment
-  method to demonstrate.**
-- **The mobile app has not been tested on a phone.** It compiles, type-checks, exports for Android and passes its unit
-  tests, but camera, gallery, 3D rendering and touch gestures have not been verified on a real device.
-- **The demo hosting is free-tier.** The backend Space sleeps when idle and loses uploaded photos on restart, and the
-  database is a free Neon project. Fine for a demonstration, not for real traffic.
-- **3D furniture models are not in this repository.** See the next section. Where a model is missing, the 3D room shows
-  a size box for that piece. The mobile app also shows size boxes for any model over 12 MB.
-- **Room size from a single photo is an estimate.** Sizes of zones the photo does not show are marked as estimated in
-  the interface.
-- **Mobile editing limits.** Back-wall corners cannot be dragged and empty zones cannot be edited on the phone.
-
-### 3D models (.glb) are not in this repository
+## 🧊 3D models (.glb) are not in this repository
 
 The furniture 3D models (`.glb` files, about 7 GB in total, 445 files) are excluded by `.gitignore` because a
 repository this large cannot be pushed to GitHub in one go. Everything else (backend, website, mobile app, thesis
@@ -441,6 +423,20 @@ documents) is included.
 - **Without them:** the website and the mobile app still run. Product photos that are plain images are included.
 - **Adding models back:** put the `.glb` files into the folders above. Git ignores them, so they will not appear as
   changes.
+
+---
+
+## 👥 Team
+
+Final Year Project, COMSATS University Islamabad, Abbottabad Campus.
+
+| Name | Registration no. |
+|---|---|
+| Abdullah | SP23-BSE-116 |
+| Aizazullah | SP23-BSE-003 |
+| Zarak Khan | SP23-BSE-031 |
+
+**Supervisor:** Ms. Hifza Ali
 
 ---
 
