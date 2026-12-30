@@ -44,11 +44,14 @@ Copy-Tree (Join-Path $repo "backend") (Join-Path $out "backend") `
     @("venv", "__pycache__", ".pytest_cache", "logs", "uploads", "processed", "backups", "originals", "metadata", "tests", "tools", "scripts", "debug") `
     @(".env", "*.log", "*.pyc", "*.pth")
 
-# Website assets the backend reads (thumbnails, data, plain images). The 3D models (.glb)
+# Website assets the backend reads (data, plain images). Thumbnails are only used by the seed step, which runs on the laptop. The 3D models (.glb)
 # are left out; the Space cannot hold them and the backend runs without them.
 Copy-Tree (Join-Path $repo "frontend\assets") (Join-Path $out "frontend\assets") `
-    @("models", "models-abo", "v2") `
+    @("models", "models-abo", "v2", "thumbnails") `
     @("*.glb", "*.gltf", "*.bin")
+
+# Hugging Face only accepts binary files (images, weights, caches) through Git LFS.
+Copy-Item (Join-Path $PSScriptRoot "gitattributes.txt") (Join-Path $out ".gitattributes")
 
 $bytes = (Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum
 "{0} mode: {1:N0} files, {2:N0} MB in {3}" -f $Mode, (Get-ChildItem $out -Recurse -File).Count, ($bytes / 1MB), $out
