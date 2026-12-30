@@ -30,9 +30,9 @@ if ($Mode -eq "docker") {
     Copy-Item (Join-Path $PSScriptRoot "space_app.py") $out
     Copy-Item (Join-Path $PSScriptRoot "packages.txt") $out
     Copy-Item (Join-Path $PSScriptRoot "SPACE_README_GRADIO.md") (Join-Path $out "README.md")
-    # requirements.txt for the Space: CPU-only torch first, then the backend's packages
-    # minus the ones only used for tests and thumbnail rendering.
-    $lines = @("--extra-index-url https://download.pytorch.org/whl/cpu", "torch", "torchvision")
+    # requirements.txt for the Space: the torch version ZeroGPU supports, then the backend's
+    # packages minus the ones only used for tests, thumbnails and background removal.
+    $lines = @("torch==2.8.0", "torchvision==0.23.0")
     $lines += Get-Content (Join-Path $repo "backend\requirements.txt") |
         Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' -and $_ -notmatch '^(playwright|pytest|rembg)' }
     Set-Content -Path (Join-Path $out "requirements.txt") -Value $lines -Encoding ascii
