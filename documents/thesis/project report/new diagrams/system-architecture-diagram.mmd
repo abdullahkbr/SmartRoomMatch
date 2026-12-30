@@ -1,0 +1,20 @@
+flowchart TB
+  User[User Web Browser]
+  UI[HTML/CSS/JavaScript/Three.js]
+  API[FastAPI + Pydantic REST]
+  IP[Image Processing and Room Analysis]
+  RS[Recommendation and Layout Services]
+  DB[(PostgreSQL)]
+  FS[File Storage]
+  AI[Optional Hugging Face, Groq, Gemini]
+  Pay[Safepay Sandbox]
+  SMTP[SMTP Server]
+  User --> UI --> API
+  API --> IP
+  API --> RS
+  IP -. optional .-> AI
+  RS --> DB
+  API --> DB
+  IP --> FS
+  API -. Safepay .-> Pay
+  API -. email .-> SMTP

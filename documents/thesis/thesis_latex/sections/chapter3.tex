@@ -1,0 +1,247 @@
+\chapter{Design and Architecture}\label{ch:design}
+
+This chapter presents the design of the system as it was implemented. It describes the architecture and its style, the representation of the data, the process flow of a room analysis, and the design models, which are the class diagram, the sequence diagram, the data flow diagrams and the package diagram. Every diagram was drawn from the source code of the implemented system.
+
+\section{System Architecture}\label{sec:arch}
+
+The system adopts a layered client-server architecture in which the software is organised into layers with separate responsibilities. Each layer communicates mainly with the layer next to it through defined interfaces, so a change in one layer has a limited effect on the others. This promotes separation of concerns, high cohesion and low coupling.
+
+\figref{fig:arch}, System architecture of RoomFit, shows the architecture. The browser in the client tier exchanges HTTP requests and JSON responses with the FastAPI application in the application tier~\cite{fastapi}. The application tier contains the REST routers, the computer vision pipeline, the recommendation and three-dimensional services and the commerce services. They reach the PostgreSQL database~\cite{postgresql} through the SQLAlchemy ORM~\cite{sqlalchemy} and the file system for the uploaded and processed images and for the CLIP cache. The Safepay payment service~\cite{safepay} and an SMTP mail server are external services, and the cloud language models~\cite{huggingface,groq,gemini} are optional services that are used only when a key is configured.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.84\textheight,keepaspectratio]{fig_architecture.png}
+\caption{System architecture of RoomFit}\label{fig:arch}
+\end{figure}
+\tabref{tab:components} (Main components of the business logic) lists the main components of the business logic and their responsibilities, and \tabref{tab:rest} (REST interfaces of the application tier) lists the REST interfaces that the application tier offers to the browser.
+
+\begin{longtable}{|L{3.47cm}|L{11.33cm}|}
+\caption{Main components of the business logic}\label{tab:components}\\ \hline
+\textbf{Component} & \textbf{Responsibility} \\ \hline \endfirsthead
+\hline \textbf{Component} & \textbf{Responsibility} \\ \hline \endhead
+ImageValidator & Checks the content type, the extension, the size and whether the image can be decoded. \\ \hline
+ArucoDetector & Finds ArUco markers of the 4 by 4 dictionary for a measured scale. \\ \hline
+ObjectDetector & Runs YOLOv8 segmentation to find the furniture that is already in the room, with outlines. \\ \hline
+SceneParser and scene elements & Run SegFormer on the photograph and turn the labels into floor, walls, windows, doors and furniture, with a confidence check. \\ \hline
+RoomAnalyser & Combines the segmentation with the classical OpenCV detectors, paints the overlay and builds the empty spaces. \\ \hline
+FloorMetrology, CameraPoseEstimator and free space & Convert floor pixels into metres, estimate the camera pose and find the largest free rectangles. \\ \hline
+RecommendationService and ClipService & Embed the room, rank the catalogue and apply the filters, the stock rule and the colour and lighting check. \\ \hline
+LayoutService & Checks the fit of a product in a space and arranges furniture automatically. \\ \hline
+Room3DService & Rebuilds the room as a three-dimensional scene and cuts the textures from the photograph. \\ \hline
+Orders, coupons and payments & Price the order on the server, lock and deduct the stock, validate coupons, verify Safepay results, expire unpaid orders and send e-mails. \\ \hline
+ScanProgress & Keeps the current step of every scan so that the browser can show the progress. \\ \hline
+\end{longtable}
+
+\begin{longtable}{|L{1.53cm}|L{7.73cm}|L{5.09cm}|}
+\caption{REST interfaces of the application tier}\label{tab:rest}\\ \hline
+\textbf{Group} & \textbf{Interface} & \textbf{Purpose} \\ \hline \endfirsthead
+\hline \textbf{Group} & \textbf{Interface} & \textbf{Purpose} \\ \hline \endhead
+Catalogue & GET /api/products, /\allowbreak{}api/\allowbreak{}products/\allowbreak{}\{id\}, /categories, /subcategories, /colors & List, filter, search and read products. \\ \hline
+Room scan & POST /api/upload; GET /\allowbreak{}api/\allowbreak{}upload/\allowbreak{}progress/\allowbreak{}\{id\}; POST /api/occlusion & Analyse a photograph, report progress and refresh the occlusion layer. \\ \hline
+Three-dimensional room & GET /\allowbreak{}api/\allowbreak{}room3d/\allowbreak{}suggest/\allowbreak{}\{id\}; POST /api/room3d; POST /api/layout/auto, /recommend; POST and GET /api/layout/\{id\} & Suggest corners, build the room, arrange and save furniture. \\ \hline
+Orders & POST /api/orders; GET /api/orders/track; POST /\allowbreak{}api/\allowbreak{}orders/\allowbreak{}\{id\}/\allowbreak{}receipt; POST /\allowbreak{}api/\allowbreak{}coupons/\allowbreak{}preview & Place an order, track it, read the receipt and preview a coupon. \\ \hline
+Payment & POST /\allowbreak{}api/\allowbreak{}payment/\allowbreak{}safepay/\allowbreak{}\{id\}/\allowbreak{}start and /status; POST /\allowbreak{}api/\allowbreak{}payment/\allowbreak{}safepay/\allowbreak{}webhook; GET /\allowbreak{}api/\allowbreak{}payment/\allowbreak{}safepay/\allowbreak{}cancel & Start a Safepay payment, read its state and receive its signed notifications. \\ \hline
+Reviews and feedback & GET and POST /\allowbreak{}api/\allowbreak{}products/\allowbreak{}\{id\}/\allowbreak{}reviews; GET /\allowbreak{}api/\allowbreak{}reviews/\allowbreak{}featured; POST /api/feedback; POST /api/events & Reviews, recommendation votes and usage events. \\ \hline
+Administration & POST /api/admin/login; GET /api/admin/stats, /orders, /products, /analytics, /reviews and their PATCH and DELETE forms & Store management behind the administrator password. \\ \hline
+\end{longtable}
+
+\section{Architecture Style and Pattern}\label{sec:archstyle}
+
+The architecture combines four well-known styles. The system as a whole is a layered client-server application, with a thin browser client and a stateless server that keeps its state in PostgreSQL. The interface between them is REST with JSON, so the browser and the server can change independently. Inside the room analysis the processing follows a pipeline style, in which each stage takes the result of the stage before it. Finally, the services are built once at start-up and handed to the routers by dependency injection, which allowed the tests to replace the payment gateway, the clock and the database with simulated versions.
+
+A design rule that runs through the whole system is that every optional part must fail safely. A missing model, a missing key or a failed optional step never stops a scan: the computer vision code returns nothing instead of raising an error, and the caller falls back to the classical detectors or skips the step. The same rule keeps the store usable when e-mail or online payment is not configured.
+
+\section{Data Representation}\label{sec:datarep}
+
+The system uses PostgreSQL, an open source relational database, as its primary data store~\cite{postgresql}. It is accessed only through the SQLAlchemy ORM~\cite{sqlalchemy}, so the business logic does not depend on database details. Uploaded photographs, processed images and the scan files that are needed by the three-dimensional room are stored as files, and the CLIP embeddings of the catalogue are stored in a cache file that carries a fingerprint of the catalogue.
+
+The entity relationship diagram in \figref{fig:erd} (Entity relationship diagram of the RoomFit database) shows the seven tables of the implemented schema in crow's foot notation. PK marks a primary key, UQ a unique column and FK a column that holds the key of another table. The schema declares no foreign key constraints, so every FK column and every dashed relationship line is a logical reference that is kept by the application and not enforced by the database. One product has zero or many reviews, events and votes, because each of them carries a product identifier. One coupon can be used by zero or many orders, because an order stores the code of the coupon that it used, and an order uses at most one coupon. An order stores the product identifiers of its items in a JSONB list, so orders and products are in a many-to-many relationship without a junction table. A saved room layout and the votes of a scan share the scan identifier, and one saved layout belongs to zero or many votes. The column payment\_reference of the orders table has a unique partial index for Safepay orders. The cart and the favourites list are not stored in the database but in the browser.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{fig_erd.png}
+\caption{Entity relationship diagram of the RoomFit database}\label{fig:erd}
+\end{figure}
+The data dictionary of this section defines the columns of the seven tables of the schema in \figref{fig:erd}. The two large tables, products and orders, have a table of their own, and the five small ones share one table. The types are those that SQLAlchemy generates for PostgreSQL.
+
+\subsection{Data Dictionary of the products Table}\label{sec:dd_products}
+
+The catalogue. One row per furniture product. The columns are defined in \tabref{tab:dd_products} (Columns of the products table).
+
+\begin{longtable}{|L{2.76cm}|L{2.95cm}|L{2.57cm}|L{5.62cm}|}
+\caption{Columns of the products table}\label{tab:dd_products}\\ \hline
+\textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\ \hline \endfirsthead
+\hline \textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\ \hline \endhead
+id & INTEGER & primary key & Product identifier. \\ \hline
+name & VARCHAR(200) & not null & Product name shown in the store. \\ \hline
+category & VARCHAR(100) & not null & Room category, for example Living Room. \\ \hline
+subcategory & VARCHAR(100) & not null & Furniture type, for example sofas. \\ \hline
+price & FLOAT & not null & Price in rupees. \\ \hline
+tags & VARCHAR[] & not null & Search tags. \\ \hline
+image\_url & TEXT & not null & Thumbnail image used for the store and for CLIP. \\ \hline
+width\_cm & FLOAT &  & Width on the floor in centimetres. \\ \hline
+depth\_cm & FLOAT &  & Depth on the floor in centimetres. \\ \hline
+height\_cm & FLOAT &  & Height in centimetres. \\ \hline
+dims\_source & VARCHAR(20) &  & How the size was obtained (measured from the model or estimated). \\ \hline
+model\_url & TEXT &  & Three-dimensional model file (GLB). \\ \hline
+color & VARCHAR(30) &  & Main colour name. \\ \hline
+color\_hex & VARCHAR(7) &  & Main colour as a hexadecimal value. \\ \hline
+material & VARCHAR(40) &  & Material, where recorded. \\ \hline
+style & VARCHAR(40) &  & Style, where recorded. \\ \hline
+source & VARCHAR(60) &  & Origin of the model, where recorded. \\ \hline
+license & VARCHAR(30) &  & Licence of the model, where recorded. \\ \hline
+stock & INTEGER & not null & Units on hand; zero means the product cannot be sold. \\ \hline
+is\_hidden & BOOLEAN & not null & True when the product is withdrawn from the store. \\ \hline
+created\_at & TIMESTAMP WITH TIME ZONE &  & Time of creation. \\ \hline
+\end{longtable}
+
+\subsection{Data Dictionary of the orders Table}\label{sec:dd_orders}
+
+A customer order. The items are stored inside the order. The columns are defined in \tabref{tab:dd_orders} (Columns of the orders table).
+
+\begin{longtable}{|L{2.76cm}|L{2.95cm}|L{2.57cm}|L{5.62cm}|}
+\caption{Columns of the orders table}\label{tab:dd_orders}\\ \hline
+\textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\ \hline \endfirsthead
+\hline \textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\ \hline \endhead
+id & INTEGER & primary key & Order number. \\ \hline
+customer\_name & VARCHAR(200) & not null & Name given at checkout. \\ \hline
+customer\_email & VARCHAR(200) & not null & E-mail address given at checkout. \\ \hline
+customer\_phone & VARCHAR(50) & not null & Phone number; together with the order number it proves ownership. \\ \hline
+payment\_method & VARCHAR(50) & not null & cod or safepay. \\ \hline
+payment\_status & VARCHAR(20) & not null & unpaid, awaiting, paid, rejected or refund\_required. \\ \hline
+payment\_reference & VARCHAR(60) &  & Safepay tracker; unique for Safepay orders. \\ \hline
+shipping\_address & TEXT &  & Delivery address. \\ \hline
+items & JSONB & not null & List of product id, name, price and quantity. \\ \hline
+total\_amount & FLOAT & not null & Amount payable after the discount. \\ \hline
+status & VARCHAR(30) & not null & pending, confirmed, shipped, delivered, cancelled or expired. \\ \hline
+created\_at & TIMESTAMP WITH TIME ZONE &  & Time the order was placed. \\ \hline
+discount\_code & VARCHAR(32) &  & Coupon code that was applied, if any. \\ \hline
+discount\_amount & NUMERIC(12, 2) &  & Rupees taken off by the coupon. \\ \hline
+\end{longtable}
+
+\subsection{Data Dictionary of the Other Tables}\label{sec:dd_others}
+
+The five remaining tables are small, so \tabref{tab:dd_others} (Columns of the coupons, reviews, feedback, events and room\_layouts tables) lists their columns together. Every table has an integer primary key named id and a created\_at time stamp, except room\_layouts, which has updated\_at instead.
+
+\begin{longtable}{|L{2.6cm}|L{12.2cm}|}
+\caption{Columns of the coupons, reviews, feedback, events and room\_layouts tables}\label{tab:dd_others}\\ \hline
+\textbf{Table} & \textbf{Columns and their meaning} \\ \hline \endfirsthead
+\hline \textbf{Table} & \textbf{Columns and their meaning} \\ \hline \endhead
+coupons & code (VARCHAR(32), unique, not case-sensitive), discount\_type (percent or fixed), value (NUMERIC(12, 2), a percentage or an amount in rupees) and is\_active (false switches the code off). \\ \hline
+reviews & product\_id (the reviewed product), author (name shown with the review), rating (SMALLINT from one to five), comment (text), client (anonymous browser identifier used to limit abuse) and is\_hidden (true when moderated away). \\ \hline
+feedback & upload\_id (the room scan of the vote), product\_id (the recommended product), vote (plus one for good, minus one for bad) and room\_embedding (BYTEA, the CLIP vector of the room at the time of the vote). \\ \hline
+events & kind (type of event, for example a product view), product\_id, query (search text), referrer (origin of the visit) and path (page path), all optional except kind. They feed the anonymous statistics. \\ \hline
+room\_layouts & upload\_id (VARCHAR(40), unique, one layout per scan) and layout (JSONB, the placed furniture). \\ \hline
+\end{longtable}
+
+
+\section{Process Flow and Representation}\label{sec:process}
+
+The activity diagram in \figref{fig:activity} (Activity diagram from the room photograph to the order) follows a customer from the room photograph to a placed order and shows the decisions and the alternative paths. The two lanes separate what the customer does from what the system does.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.86\textheight,keepaspectratio]{fig_activity.png}
+\caption{Activity diagram from the room photograph to the order}\label{fig:activity}
+\end{figure}
+The processing of an uploaded photograph is the central workflow. It runs inside one function, and each step reports its name to the progress service, which the browser polls. \tabref{tab:steps}, Processing steps of an uploaded room photograph, lists the steps in order together with the progress stage in which they are reported.
+
+\begin{longtable}{|L{1.37cm}|L{1.63cm}|L{11.35cm}|}
+\caption{Processing steps of an uploaded room photograph}\label{tab:steps}\\ \hline
+\textbf{Step} & \textbf{Progress stage} & \textbf{Processing} \\ \hline \endfirsthead
+\hline \textbf{Step} & \textbf{Progress stage} & \textbf{Processing} \\ \hline \endhead
+1 & validating & The file is checked for type, extension, size and decoding, saved, and resized to at most 1280 pixels in width. \\ \hline
+2 & detecting & ArUco markers are detected, and YOLOv8 finds the furniture that is already in the room. \\ \hline
+3 & mapping & SegFormer labels the photograph; the room analyser builds floor, walls, windows, doors, existing furniture and empty spaces from these labels and from the classical detectors; the overlay is painted from the final masks. \\ \hline
+4 & mapping & The floor is measured in metres, the camera pose is estimated and the free floor is divided into empty spaces. \\ \hline
+5 & recommending & CLIP ranks the catalogue, the filters and the stock rule are applied, and every product is checked against every empty space. \\ \hline
+6 & finishing & The optional depth step prepares an occlusion layer, the scan files are saved and the response is assembled. \\ \hline
+\end{longtable}
+
+\section{Design Models}\label{sec:designmodels}
+
+The design models below describe the implemented system from several points of view. They were drawn with a common style, with black lines on a white background, and every class, endpoint and relationship in them was checked against the source code.
+
+\subsection{Class Diagram}\label{sec:classdiag}
+
+The complete class diagram of the implemented system is shown in \figref{fig:class} (Complete UML class diagram of RoomFit). It is printed on a landscape page so that every class, attribute and operation stays readable. The classes are arranged in groups from left to right. The first three columns contain the room analysis pipeline, with the ImageProcessor at its centre, together with the RecommendationService and the ClipService. The next three columns contain the LayoutService with its data classes and the Room3DService with its result classes. The seven persistence classes are drawn in the bottom row, and they all extend the declarative base class Base. Only the principal classes are drawn, and the attribute and operation lists show the members that matter for the design. A leading underscore of a Python attribute is drawn as a private member, and the optional keyword parameters of an operation are left out of its signature.
+
+The ImageProcessor creates its own ObjectDetector, SceneParser, RoomAnalyser, DepthEstimator and SceneCache, which is drawn as composition, and it receives the ImageValidator, the ArucoDetector and the RecommendationService from the application start-up, which is drawn as aggregation. The RoomAnalyser creates a RoomRegions object, and a RoomRegions object holds any number of RegionBox objects. The RecommendationService receives a ClipService and queries the Product and Feedback persistence classes. The LayoutService has no state of its own. Its operations take Zone and Product objects and return a FitCheck or a LayoutResult, and a LayoutResult is composed of Placement objects that each refer to one Product. The Product in the layout group is the dataclass of the layout service, and the Product in the bottom row is the persistence class of the same name. The Room3DService returns a CornerSuggestion or a Room3DResult and uses a RoomCamera for the projection between the photograph and the room. The persistence classes declare columns only, so they are drawn with attributes and their column types and without operations. Product shows 7 of its 21 columns and Order shows 7 of its 14, and the complete lists are given in the data dictionary in \secref{sec:datarep}.
+
+\begin{landscape}
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.88\textheight,keepaspectratio]{fig_class.png}
+\caption{Complete UML class diagram of RoomFit}\label{fig:class}
+\end{figure}
+\end{landscape}
+\subsection{Sequence Diagram}\label{sec:seqdiag}
+
+The sequence diagram in \figref{fig:sequence} (Sequence diagram of a room analysis) shows how a room photograph travels through the system until the recommendations are returned. The messages are numbered in the order in which they are sent. The browser also polls the progress interface while the analysis is running, which is drawn as a loop, and the RecommendationService reads the Product and Feedback rows from PostgreSQL itself. The optional depth step, the camera pose and the free space calculation are carried out inside the ImageProcessor and are not drawn as separate participants.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.70\textheight,keepaspectratio]{fig_sequence.png}
+\caption{Sequence diagram of a room analysis}\label{fig:sequence}
+\end{figure}
+\subsection{Data Flow Diagrams}\label{sec:dfd}
+
+The data flow diagrams describe the system in three levels of detail. The Level 0 diagram in \figref{fig:dfd0} (Data flow diagram, level 0) shows the system as one process and its four external entities. The Level 1 diagram in \figref{fig:dfd1} (Data flow diagram, level 1) divides it into seven processes and seven data stores, and the Level 2 diagram in \figref{fig:dfd2} (Data flow diagram, level 2: recommend furniture and check fit) divides the process that recommends furniture into five steps. The data store identifiers D1 to D7 and the process numbers are the same in all three diagrams.
+
+\subsubsection{Data Flow Diagram Level 0}\label{sec:dfd0}
+
+The context diagram in \figref{fig:dfd0} shows what flows between the customer, the administrator, the Safepay payment service, the mail server and the system.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.50\textheight,keepaspectratio]{fig_dfd0.png}
+\caption{Data flow diagram, level 0}\label{fig:dfd0}
+\end{figure}
+\subsubsection{Data Flow Diagram Level 1}\label{sec:dfd1}
+
+\figref{fig:dfd1} shows the main processes of the system, which are administering the store, browsing the catalogue, analysing the room photograph, recommending furniture, arranging the room in three dimensions, placing orders and paying, and tracking orders. A data store that is used by several processes is drawn next to each of them so that the flows do not cross.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.88\textheight,keepaspectratio]{fig_dfd1.png}
+\caption{Data flow diagram, level 1}\label{fig:dfd1}
+\end{figure}
+\subsubsection{Data Flow Diagram Level 2}\label{sec:dfd2}
+
+\figref{fig:dfd2} decomposes process 3.0, which recommends furniture and checks the fit. The steps embed the room photograph, score the products, apply the filters and the availability, check the fit in the free space and assemble the list.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.70\textheight,keepaspectratio]{fig_dfd2.png}
+\caption{Data flow diagram, level 2: recommend furniture and check fit}\label{fig:dfd2}
+\end{figure}
+\subsection{Package Diagram}\label{sec:pkgdiag}
+
+The package diagram in \figref{fig:package} (Package diagram of the backend and the frontend) shows the packages of the backend and the modules of the frontend and the dependencies between them. The dependencies are the direct import statements that were found in the source code.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.86\textheight,keepaspectratio]{fig_package.png}
+\caption{Package diagram of the backend and the frontend}\label{fig:package}
+\end{figure}
+\section{Requirements Traceability}\label{sec:traceability}
+
+\tabref{tab:trace}, Requirements traceability matrix, traces every functional requirement to the use cases, the design elements and the automated tests that cover it. Requirements that depend on the browser interface are covered by the frontend tests and by the browser checks that are described in \chapref{ch:testing}.
+
+\begin{longtable}{|L{3.13cm}|L{1.39cm}|L{4.42cm}|L{4.95cm}|}
+\caption{Requirements traceability matrix}\label{tab:trace}\\ \hline
+\textbf{Requirement} & \textbf{Use cases} & \textbf{Design elements} & \textbf{Tests} \\ \hline \endfirsthead
+\hline \textbf{Requirement} & \textbf{Use cases} & \textbf{Design elements} & \textbf{Tests} \\ \hline \endhead
+FR-01 Product catalogue & UC-01 & Product, products router, product page & test\_\allowbreak{}product\_\allowbreak{}detail.py, productView tests \\ \hline
+FR-02 Room image upload & UC-04 & ImageValidator, upload router & test\_\allowbreak{}30\_\allowbreak{}percent.py, test\_\allowbreak{}scan\_\allowbreak{}progress.py \\ \hline
+FR-03 Room analysis and recommendation & UC-05 & ImageProcessor, SceneParser, RoomAnalyser, RecommendationService, LayoutService & test\_\allowbreak{}scene\_\allowbreak{}elements.py, test\_zone\_fit.py, test\_\allowbreak{}free\_\allowbreak{}space.py, test\_\allowbreak{}clip\_\allowbreak{}cache.py \\ \hline
+FR-04 Product search & UC-02 & products router, catalogue page & Browser checks \\ \hline
+FR-05 Product filtering & UC-03 & products router, catalogue page & Browser checks \\ \hline
+FR-06 Shopping cart & UC-06, UC-07 & cart module, cartLogic & test\_\allowbreak{}cart\_\allowbreak{}quantity.py, cart tests \\ \hline
+FR-07 Favourites & UC-08 & favourites module & favorites tests \\ \hline
+FR-08 Order tracking & UC-09 & orders router, order access control & test\_\allowbreak{}order\_\allowbreak{}tracking.py \\ \hline
+FR-09 Checkout, FR-10 Order placement & UC-10, UC-11, UC-12 & orders router, coupons, Order, Coupon & test\_coupons.py, test\_\allowbreak{}postgres\_\allowbreak{}integration.py, test\_\allowbreak{}order\_\allowbreak{}expiry.py \\ \hline
+FR-11 Payment & UC-13 & payments router, Safepay client & test\_safepay.py, test\_\allowbreak{}safepay\_\allowbreak{}webhook.py, test\_\allowbreak{}safepay\_\allowbreak{}access.py, test\_\allowbreak{}payment\_\allowbreak{}result.py \\ \hline
+FR-12 Receipt & UC-14 & receipt service, receipt page & test\_receipt.py, receiptView tests \\ \hline
+\end{longtable}
+

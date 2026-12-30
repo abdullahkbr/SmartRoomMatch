@@ -1,0 +1,30 @@
+%% SmartRoomMatch - user workflow as implemented (guide diagram, Oct 2026)
+flowchart LR
+  subgraph ST["1. Store"]
+    direction TB
+    A(["Open http://127.0.0.1:5500"]) --> B["Browse catalogue<br/>products.html (inline module)"]
+    B --> C["Product details<br/>product-detail.html:<br/>price, W x D x H, 3D model"]
+  end
+  subgraph SC["2. Scanner and 3D room"]
+    direction TB
+    S1["scanner.html: room type + budget,<br/>optional room size, photo"] --> S2{"Browser check:<br/>type, size, decodes"}
+    S2 -- rejected --> S1
+    S2 -- ok --> S3["POST /api/upload<br/>+ progress polling"]
+    S3 --> S4{"Server validation"}
+    S4 -- "422" --> S5(["Error + Try again"])
+    S4 -- ok --> S6["Results: readout,<br/>recommendations, zones"]
+    S6 --> R3["3D room: suggest corners,<br/>POST /api/room3d<br/>(needs width, length, ceiling)"]
+    R3 --> R4["POST /api/layout/auto<br/>(mode groups)"]
+    R4 --> R5["Views, toggles, select / move /<br/>rotate / replace / remove"]
+    R5 --> R6["Empty Space tabs:<br/>POST /api/layout/recommend"]
+  end
+  subgraph CO["3. Cart and checkout"]
+    direction TB
+    CART["cart.js<br/>localStorage srm_cart"] --> K["checkout.html: cart,<br/>delivery, payment, confirm"]
+    K --> K1{"Payment"}
+    K1 -- "Cash on Delivery" --> O(["POST /api/orders<br/>order saved, stock reduced"])
+    K1 -- "Safepay sandbox<br/>(if keys set)" --> P["POST /api/orders, then<br/>/api/payment/safepay/{id}/start"]
+    P --> P1(["Safepay page, signed return<br/>verified, payment-result.html"])
+  end
+  ST -- "Add to Cart / open Scanner" --> SC
+  SC -- "Add to cart" --> CO

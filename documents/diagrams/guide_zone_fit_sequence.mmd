@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  participant S3 as scanRoom3d.js
+  participant R3 as api/room3d.py
+  participant RS as Room3DService
+  participant LA as api/layout.py
+  participant LS as LayoutService
+  participant DB as PostgreSQL
+  S3->>R3: GET /api/room3d/suggest/{upload_id}?unit=m&width&length&height
+  R3->>RS: suggest_corners()
+  RS-->>S3: corners TL,TR,BR,BL + vanishing_point
+  S3->>R3: POST /api/room3d {upload_id, size, back_wall_corners}
+  R3->>RS: build(): solve_camera, warp_surface textures, zones_from_grid
+  RS-->>S3: dimensions_m, textures, openings, zones (metres)
+  S3->>S3: createRoom3dViewer() + createLayoutEditor()
+  S3->>LA: POST /api/layout/auto {mode: "groups", zones, openings}
+  LA->>DB: _catalogue() visible products with sizes
+  LA->>LS: arrange_groups()
+  LS-->>S3: placements + unfilled_zones + zone_reasons
+  S3->>LA: POST /api/layout/recommend (selected Empty Space)
+  LA->>LS: recommend_for_zones() -> check_fit()
+  LS-->>S3: per-zone recommendations or reason

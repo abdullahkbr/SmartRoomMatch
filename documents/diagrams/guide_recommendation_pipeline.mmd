@@ -1,0 +1,20 @@
+%% Two recommendation paths that exist in the code
+flowchart TB
+  subgraph A["Path 1: photo ranking during /api/upload (recommendation_service.py)"]
+    direction TB
+    A1["Room photo (RGB)"] --> A2["ClipService.embed_image()<br/>ViT-B-32, laion2b_s34b_b79k"]
+    A2 --> A3["cosine similarity with cached<br/>catalogue embeddings (clip_cache.npz)"]
+    A3 --> A4["_blend_scores(): 0.35 style + 0.30 colour<br/>+ 0.20 lighting + 0.15 space"]
+    A4 --> A5["+ 0.20 x learned feedback (if votes exist)"]
+    A5 --> A6["Hard filters: category, budget, colour, room size,<br/>hidden, stock, colour/light compatibility"]
+    A6 --> A7["free_space.fit_status(): fits / tight / too_large"]
+    A7 --> A8["_diversify_recommendations(limit=6)"]
+  end
+  subgraph B["Path 2: per-zone fit in 3D room (layout_service.py)"]
+    direction TB
+    B1["Zones in metres from POST /api/room3d"] --> B2["POST /api/layout/recommend"]
+    B2 --> B3["_catalogue(): visible products with all 3 sizes"]
+    B3 --> B4["check_fit(): too_tall -> blocked(unseen) -> too_large_for_room<br/>-> too_large_for_zone -> spot search -> fits / fits_rotated"]
+    B4 --> B5["score = 0.50 similarity + 0.35 fill<br/>+ 0.15 if size trusted"]
+    B5 --> B6["max 2 per type, 6 per zone,<br/>or empty list + reason"]
+  end

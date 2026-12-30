@@ -1,0 +1,12 @@
+flowchart LR
+  Customer --> P1[1.0 Store and Product Catalogue]
+  Customer --> P2[2.0 Room Image and 3D Analysis]
+  Customer --> P3[3.0 Recommendations and Fit Checking]
+  P1 --> D1[(Product Catalog)]
+  P2 --> D2[(Uploads and Processed Images)]
+  P3 --> D1
+  P3 --> P4[4.0 3D Layout]
+  P4 --> D3[(Room Layouts)]
+  P5[5.0 Checkout and Orders] --> D4[(Orders)]
+  Customer --> P5
+  P6[6.0 Reviews and Feedback] --> D5[(Reviews and Feedback)]

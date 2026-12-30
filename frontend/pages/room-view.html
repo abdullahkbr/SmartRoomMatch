@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Room View — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/room3d.css?v=6" />
+    <link rel="stylesheet" href="../assets/css/zone-recs.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/room-view.css?v=10" />
+    <!-- Three.js from the CDN; no build step. Must precede every module script. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <section class="rv-hero">
+      <div class="container">
+        <p class="page-hero__breadcrumb">
+          <a href="../index.html">Home</a> /
+          <a href="scanner.html">Room Scanner</a> / 3D Room
+        </p>
+        <h1 class="rv-hero__heading">Your room in 3D</h1>
+        <p class="rv-hero__sub">
+          Enter your room's size, mark the far wall, then arrange furniture that
+          really fits.
+        </p>
+        <ol class="rv-steps" aria-label="Progress">
+          <li data-step="dims" class="is-active">1. Room size</li>
+          <li data-step="corners">2. Far wall</li>
+          <li data-step="view">3. 3D room</li>
+        </ol>
+      </div>
+    </section>
+
+    <main class="rv-main">
+      <div class="container">
+        <div id="rv-message" role="alert"></div>
+
+        <!-- Step 1: dimensions -->
+        <section id="step-dims" class="rv-card" aria-labelledby="dims-title">
+          <h2 id="dims-title">How big is your room?</h2>
+          <p class="rv-card__hint">
+            Measure wall to wall. We'll only recommend furniture that fits.
+            Width runs left–right in your photo, length runs away from you, and
+            ceiling height is floor to ceiling. All three are needed to build
+            the room at real scale.
+          </p>
+          <form id="dims-form" class="rv-dims" novalidate>
+            <fieldset class="rv-unit">
+              <legend>Units</legend>
+              <label
+                ><input type="radio" name="unit" value="ft" checked />
+                Feet</label
+              >
+              <label><input type="radio" name="unit" value="m" /> Metres</label>
+            </fieldset>
+            <label class="rv-field">
+              <span>Width</span>
+              <input
+                id="dim-width"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                placeholder="e.g. 12"
+                required
+              />
+            </label>
+            <label class="rv-field">
+              <span>Length</span>
+              <input
+                id="dim-length"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                placeholder="e.g. 14"
+                required
+              />
+            </label>
+            <label class="rv-field">
+              <span>Ceiling height</span>
+              <input
+                id="dim-height"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                placeholder="e.g. 10"
+                required
+              />
+            </label>
+            <p id="dims-error" class="rv-error" role="status"></p>
+            <div class="rv-actions">
+              <a class="btn btn--outline" href="scanner.html"
+                >Back to scanner</a
+              >
+              <button type="submit" class="btn btn--primary">
+                Next: mark the far wall
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Step 2: corner picker -->
+        <section
+          id="step-corners"
+          class="rv-card"
+          hidden
+          aria-labelledby="corners-title"
+        >
+          <h2 id="corners-title">Mark the far wall</h2>
+          <p class="rv-card__hint">
+            Drag the four gold dots onto the four corners of the
+            <strong>far wall</strong> (where it meets the ceiling and the
+            floor). If a corner is cut off by the photo — the ceiling usually is
+            — drag its dot into the grey margin where the corner would be. The
+            green <strong>VP</strong> dot is where the room's depth lines meet,
+            usually at eye height on the far wall. Dashed lines should run along
+            the corners where the side walls meet the floor and ceiling.
+          </p>
+          <p id="corners-review" class="rv-card__hint" role="status" hidden></p>
+          <div id="corner-picker" class="corner-picker"></div>
+          <div class="rv-actions">
+            <button type="button" id="corners-back" class="btn btn--outline">
+              Back
+            </button>
+            <button type="button" id="corners-reset" class="btn btn--outline">
+              Reset dots
+            </button>
+            <button type="button" id="corners-vp" class="btn btn--outline">
+              Re-centre VP
+            </button>
+            <button type="button" id="corners-build" class="btn btn--primary">
+              Build my 3D room
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 3: 3D view + editors -->
+        <section id="step-view" hidden aria-labelledby="view-title">
+          <div class="rv-viewhead">
+            <div>
+              <h2 id="view-title">Your room</h2>
+              <p id="room-facts" class="rv-card__hint"></p>
+              <p class="rv-card__hint rv-approx">
+                Approximate: built from one photo. Your measurements set the
+                scale; hidden walls, floor behind furniture and zone sizes are
+                estimates.
+              </p>
+              <ul id="room-warnings" class="rv-warnings" hidden></ul>
+            </div>
+            <div class="rv-viewhead__actions">
+              <button
+                type="button"
+                id="view-edit-wall"
+                class="btn btn--outline btn--sm"
+              >
+                Edit size / wall
+              </button>
+              <button
+                type="button"
+                id="layout-save"
+                class="btn btn--outline btn--sm"
+              >
+                Save layout
+              </button>
+              <button
+                type="button"
+                id="layout-save-account"
+                class="btn btn--outline btn--sm"
+              >
+                Save to my account
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="rv-toolbar"
+            role="toolbar"
+            aria-label="Layout editing tools"
+          >
+            <div class="rv-seg" role="group" aria-label="Edit mode">
+              <button
+                type="button"
+                class="rv-seg__btn is-active"
+                data-mode="furniture"
+              >
+                Furniture
+              </button>
+              <button type="button" class="rv-seg__btn" data-mode="zones">
+                Zones
+              </button>
+            </div>
+            <label class="rv-inline">
+              <span>Room type</span>
+              <select id="arrange-category">
+                <option value="">Any</option>
+              </select>
+            </label>
+            <label class="rv-inline">
+              <span>Colour</span>
+              <select id="arrange-color">
+                <option value="">Any colour</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              id="auto-arrange"
+              class="btn btn--primary btn--sm"
+            >
+              Auto-arrange room
+            </button>
+            <button
+              type="button"
+              id="arrange-zone"
+              class="btn btn--outline btn--sm"
+              disabled
+              title="Select an empty space first"
+            >
+              Arrange selected space
+            </button>
+            <button
+              type="button"
+              id="zones-reset"
+              class="btn btn--outline btn--sm"
+            >
+              Reset spaces
+            </button>
+            <button
+              type="button"
+              id="undo"
+              class="btn btn--outline btn--sm"
+              disabled
+            >
+              Undo
+            </button>
+          </div>
+          <p id="mode-hint" class="rv-hint" role="status"></p>
+
+          <!-- View presets and display toggles (components/room3dControls.js). -->
+          <div id="view-controls"></div>
+          <div class="r3d-layout">
+            <div
+              class="room3d"
+              id="room3d"
+              aria-label="3D room. Drag to rotate, scroll or pinch to zoom."
+            ></div>
+            <aside
+              class="rv-info"
+              id="room-info"
+              aria-label="Room information"
+            ></aside>
+          </div>
+
+          <section class="r3d-plan" aria-labelledby="plan-title">
+            <h3 id="plan-title">Top view · floor plan</h3>
+            <p class="rv-hint">
+              Same room and layout as the 3D view. Drag a piece here to move it
+              in both.
+            </p>
+            <div id="floor-plan"></div>
+          </section>
+
+          <div class="rv-panels">
+            <div class="rv-stack">
+              <div class="rv-panel rv-panel--warn" id="conflicts-panel" hidden>
+                <h3>Needs attention</h3>
+                <ul id="conflicts-list" class="rv-conflicts"></ul>
+              </div>
+              <div class="rv-panel" id="selection-panel">
+                <h3>Selected</h3>
+                <div id="selection-body">
+                  <p class="rv-muted">Click a piece of furniture or a zone.</p>
+                </div>
+              </div>
+            </div>
+            <div class="rv-panel">
+              <h3>Empty spaces and what fits</h3>
+              <div id="zone-recs"></div>
+            </div>
+            <div class="rv-panel">
+              <h3>Add furniture</h3>
+              <div id="furniture-panel" class="fpanel"></div>
+            </div>
+          </div>
+
+          <div class="rv-summary" aria-live="polite">
+            <div>
+              <strong id="sum-count">0 items</strong> ·
+              <span id="sum-zones">0 zones</span>
+            </div>
+            <div class="rv-summary__total">
+              Total <strong id="sum-total">Rs 0</strong>
+            </div>
+            <button
+              type="button"
+              id="add-all-cart"
+              class="btn btn--primary"
+              disabled
+            >
+              Add all to cart
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script type="module">
+      import {
+        renderNavbar,
+        initNavbar,
+      } from "../assets/js/components/navbar.js?v=5";
+      import { initTheme } from "../assets/js/utils/theme.js";
+      import { renderFooter } from "../assets/js/components/footer.js";
+      import { initRoomViewPage } from "../assets/js/pages/roomViewPage.js?v=17";
+
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar(
+        "scanner",
+        "pages",
+      );
+      document.getElementById("footer-root").innerHTML = renderFooter("pages");
+      initNavbar();
+      initRoomViewPage();
+    </script>
+  </body>
+</html>

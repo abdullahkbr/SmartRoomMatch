@@ -1,0 +1,327 @@
+\chapter{Introduction and Problem Definition}\label{ch:intro}
+
+This chapter provides the overview of the project and defines the precise problem to be solved, the proposed solution, the objectives and scope of the project, and its main modules. The first paragraph of every
+chapter should provide the chapter summary.
+
+\begin{guide}[How to use this template]
+Grey boxes like this one contain instructions and examples. Read them, write
+your own text \emph{outside} the boxes, and then remove all boxes at once by
+writing \texttt{\textbackslash hideguidelines} in \texttt{styles/preamble.tex}. The
+examples in this template use one running example system, the
+\textbf{Cafeteria Ordering System (COS)}, which lets university staff and
+students order meals online from the campus cafeteria. Complete worked examples of all
+diagrams for the same system are given in the separate \guidebook{}
+document, so you can see how the chapters connect.
+\end{guide}
+
+\section{Overview of the Project}\label{sec:overview}
+
+\begin{guide}
+Briefly introduce the project and its context: the domain, the users, the
+problem scope, and why automation or improvement is needed. Also mention the
+outcome of your work, the tools and methodology used, and what each chapter of
+the report discusses.
+
+\textbf{Example:} The Cafeteria Ordering System (COS) is a web and mobile
+application that lets students and staff order meals from the university
+cafeteria before they arrive. Users browse the daily menu, place and pay for an
+order, and pick it up or have it delivered to their department. Cafeteria staff
+receive orders on a kitchen screen, and the menu manager updates menus and stock.
+The system reduces queues, food wastage and manual order handling.
+\end{guide}
+
+Write the overview of your project here.
+
+\section{Vision Statement}
+
+\begin{guide}
+Write a short vision statement that summarises the long-term purpose and value
+of the product. Use the keyword template below (adapted from Wiegers and
+Beatty \cite{wiegers2013}):
+
+\par
+\makebox[2.6cm][l]{\textbf{For}}[target users]\\
+\makebox[2.6cm][l]{\textbf{Who}}[need or opportunity]\\
+\makebox[2.6cm][l]{\textbf{The}}[product name]\\
+\makebox[2.6cm][l]{\textbf{Is}}[product category]\\
+\makebox[2.6cm][l]{\textbf{That}}[key capability or benefit]\\
+\makebox[2.6cm][l]{\textbf{Unlike}}[current system or main competitor]\\
+\makebox[2.6cm][l]{\textbf{Our product}}[main difference and advantage]\par
+
+\textbf{Example:} \textbf{For} university students and staff \textbf{who} lose
+time standing in cafeteria queues, \textbf{the} Cafeteria Ordering System
+\textbf{is} a web and mobile ordering application \textbf{that} lets users order
+and pay for meals in advance and collect them at a chosen time.
+\textbf{Unlike} the current counter-based ordering, \textbf{our product} shows
+real-time menu availability, so users never queue for an item that has run out.
+\end{guide}
+
+Write the vision statement of your project here.
+
+\section{Project Background}
+
+\begin{guide}
+Explain the idea behind the project and the background knowledge a reader needs.
+For example, if the project is related to VoIP, describe what voice over IP is
+and how it works.
+\end{guide}
+
+Write the project background here.
+
+\section{Problem Statement}
+
+\begin{guide}
+Describe the problem that exists in the current environment: who is affected,
+what goes wrong, and what it costs (time, money, errors, wastage). Use facts and
+numbers where possible. Do \emph{not} describe your solution here.
+
+\textbf{Example:} Students and staff spend a large part of their lunch break in
+cafeteria queues, and peak-hour queues often exceed twenty minutes. Users
+frequently reach the counter only to find that their chosen item has run out.
+Because the cafeteria cannot predict demand, it prepares too much of some items
+and throws away unsold food at the end of the day.
+\end{guide}
+
+Write the problem statement here.
+
+\section{Current System (if applicable to your project)}
+
+\begin{guide}[Formatting samples (delete before submission)]
+The following figure is a sample figure, \figref{fig:sample}. You are required
+to follow the same style of numbering and caption for the whole report. The
+caption is placed \emph{below} the figure.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{sample-figure}
+  \caption{Sample picture}
+  \label{fig:sample}
+\end{figure}
+
+The following table, \tabref{tab:sample}, is a sample table; you are required
+to follow the same style of numbering and caption for the whole report. The
+caption is placed \emph{on top of} the table.
+
+\begin{table}[H]
+  \centering
+  \caption{Sample table}
+  \label{tab:sample}
+  \begin{tabular}{|l|l|l|}
+    \hline
+    \textbf{Header 1} & \textbf{Header 2} & \textbf{Header 3} \\ \hline
+    Text & Text & Text \\ \hline
+  \end{tabular}
+\end{table}
+
+Equations are numbered by chapter and called in text, as in \eqnref{eq:sample}.
+\begin{equation}
+  \text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+  \label{eq:sample}
+\end{equation}
+
+The following list style is the sample to consistently follow in the whole
+report. Use bullets only when needed; otherwise write proper sentences.
+\begin{itemize}
+  \item List item 1
+  \item List item 2
+\end{itemize}
+\end{guide}
+
+Write a brief description of the existing system here.
+
+\section{Problem Solution}
+
+\begin{guide}
+Explain how your project will solve the problems stated above.
+
+\textbf{Example:} The COS lets users order and pay for meals in advance and
+collect them at a chosen pickup time. Because orders arrive before cooking
+starts, the cafeteria knows the demand in advance and prepares only what has
+been ordered, which reduces both queues and food wastage.
+\end{guide}
+
+Write the problem solution here.
+
+\section{Objectives of the Proposed System}
+
+\begin{guide}
+List specific and measurable objectives. Give each objective an ID.
+
+\textbf{Example:}\\
+OB-1: Reduce the average waiting time at the cafeteria counter to under five minutes.\\
+OB-2: Reduce daily food wastage by 30\% within one semester of deployment.\\
+OB-3: Allow users to see real-time availability of every menu item.
+\end{guide}
+
+Write the objectives of the proposed system here.
+
+\section{Scope}
+
+\begin{guide}
+Write the scope as one logically flowing paragraph (usually 14--18 sentences).
+Define the boundaries of the project: the main functionalities that \emph{are}
+part of the project, and what is \emph{not} included.
+\end{guide}
+
+Write the scope of your project here.
+
+\subsection{Limitations/Constraints}
+
+\begin{guide}
+Write the limitations and constraints of the proposed project. Give each an ID.
+
+\textbf{Example:}\\
+LI-1: Only items marked ``deliverable'' by the menu manager can be ordered for delivery.\\
+LI-2: The COS will serve only the main campus cafeteria.
+\end{guide}
+
+Write the limitations and constraints here.
+
+\section{Modules}
+
+\begin{guide}
+List the modules of the system. Under each module, list its features using
+numbered IDs. If you develop both a mobile app and a web app, group the modules
+by app (for example Customer Mobile App, Admin Web App).
+
+\textbf{Example:}\\
+\textbf{Module 1: Order Management}\\
+FE-1: Browse the daily menu with real-time availability.\\
+FE-2: Place and pay for an order for pickup or delivery.\\
+FE-3: Track the status of an order.\\[4pt]
+\textbf{Module 2: Menu Management}\\
+FE-1: Create, update and archive daily menus.\\
+FE-2: Mark menu items as available, sold out or deliverable.
+\end{guide}
+
+\textbf{Module 1: Module Name}\\
+FE-1: Feature description.
+
+\section{Deliverables and Development Requirements}
+
+\begin{guide}
+List what you will deliver (for example mobile app, web admin panel, user
+manual, source code) and the hardware and software needed to develop it.
+\end{guide}
+
+Write the deliverables and development requirements here.
+
+\section{Related System Analysis/Literature Review}
+
+\subsection{Literature Review}\label{sec:litreview}
+
+\begin{guide}
+Describe current trends, research and products related to your project. A
+detailed literature review is \textbf{essential} if your project uses
+artificial intelligence, machine learning, simulation, data analytics or
+security techniques. Highlight the key findings, strengths and weaknesses of
+previous work, and state the gap your project fills.
+
+Cite every source in the text using numbered IEEE citations only, for example
+\cite{pressman2020,sommerville2016}. Do not write author--year citations such as
+``(Ahmed et al., 2023)''. Add each source to \texttt{references.bib}.
+
+\textbf{Example:} Standard practices for requirements and system modelling are
+described by Pressman and Maxim \cite{pressman2020} and Sommerville
+\cite{sommerville2016}. Existing online ordering systems mainly digitise the
+order itself, but they rarely show live stock levels, so users still order
+items that have run out. Our project fills this gap by linking the menu to the
+cafeteria inventory in real time.
+\end{guide}
+
+Write the literature review here.
+
+\subsection{Related System Analysis}
+
+\begin{guide}
+Write about existing or similar systems. Use no more than four sentences per
+system. Then summarise them in a table, as in \tabref{tab:related}, to show the
+contribution of your project.
+\end{guide}
+
+\begin{table}[H]
+  \centering
+  \caption{Related system analysis with proposed project solution}
+  \label{tab:related}
+  \begin{tabular}{|L{3.5cm}|L{5cm}|L{5.5cm}|}
+    \hline
+    \textbf{Application name} & \textbf{Weakness} & \textbf{Proposed project solution} \\ \hline
+    Name of related application & Limited features, low quality functionality or processes & How the proposed project removes the weakness \\ \hline
+     & & \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Tools and Technologies}
+
+\begin{guide}
+List the tools, frameworks and technologies used, and explain \emph{why} each
+was selected, as in \tabref{tab:tools-tech}.
+\end{guide}
+
+\begin{table}[H]
+  \centering
+  \caption{Tools and technologies for proposed project}
+  \label{tab:tools-tech}
+  \begin{tabular}{|L{3.6cm}|L{4.2cm}|L{6.2cm}|}
+    \hline
+    \textbf{Tool/Technology} & \textbf{Purpose} & \textbf{Rationale} \\ \hline
+    Flutter & Mobile app user interface & One code base for Android and iOS \\ \hline
+    Firebase & Real-time database and authentication & Scalable, low latency, built-in security rules \\ \hline
+    Node.js & Back-end REST API & Fast development of web services \\ \hline
+    React & Admin web panel & Reusable, modular front-end components \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Methodology and Software Lifecycle for This Project}
+
+\begin{guide}
+Name the development approach (object-oriented or procedural/structured) and the
+software process model (for example incremental, prototyping, Scrum) selected
+for this project, and describe it briefly.
+\end{guide}
+
+Write the methodology and software lifecycle here.
+
+\subsection{Rationale behind Selected Methodology}
+
+\begin{guide}
+Explain why you selected the above approach and process model for this project,
+for example changing requirements, team size, need for early user feedback or a
+fixed deadline.
+\end{guide}
+
+Write the rationale behind the selected methodology here.
+
+\section{Project Contribution}
+
+\begin{guide}
+Describe the original value added by your project. Avoid generic statements such
+as ``we implemented the system''. Focus on what is new, better or different:
+innovations over existing solutions, unique design or technical decisions, new
+features, efficiency or usability improvements, and new ways of integrating
+technologies.
+
+\textbf{Example:} Unlike existing ordering apps, the COS links each menu item to
+live inventory, so an item disappears from the menu the moment it runs out.
+It also suggests a pickup time based on the current kitchen load, which spreads
+orders evenly and shortens waiting time.
+\end{guide}
+
+Write the contribution of your project here.
+
+\section{Relevance to Course Modules}
+
+\begin{guide}
+Explain how the project is related to the courses studied during the degree.
+
+\textbf{Example:}
+\begin{itemize}
+  \item \textbf{Software Engineering:} SDLC, requirements engineering and UML design models.
+  \item \textbf{Database Systems:} design of the menu, order and inventory database.
+  \item \textbf{Mobile Application Development:} the customer mobile app.
+  \item \textbf{Web Technologies:} the admin web panel.
+  \item \textbf{Information Security:} secure login and protection of payment data.
+\end{itemize}
+\end{guide}
+
+Write the relevance of your project to course modules here.

@@ -1,0 +1,67 @@
+%% Implemented PostgreSQL tables (v2, October 2026).
+%% Product references are integer ids without database foreign-key constraints;
+%% order items are stored as JSONB inside the order row.
+erDiagram
+  PRODUCTS {
+    int id PK
+    string name
+    string category
+    string subcategory
+    float price
+    float width_cm
+    float depth_cm
+    float height_cm
+    string dims_source
+    string model_url
+    string color
+    string material
+    string style
+    int stock
+    bool is_hidden
+  }
+  ORDERS {
+    int id PK
+    string customer_name
+    string customer_email
+    string customer_phone
+    text shipping_address
+    jsonb items
+    float total_amount
+    string payment_method
+    string payment_status
+    string payment_reference
+    string status
+    datetime created_at
+  }
+  REVIEWS {
+    int id PK
+    int product_id
+    string author
+    int rating
+    text comment
+    bool is_hidden
+  }
+  FEEDBACK {
+    int id PK
+    string upload_id
+    int product_id
+    int vote
+    bytes room_embedding
+  }
+  EVENTS {
+    int id PK
+    string kind
+    int product_id
+    string query
+    string path
+  }
+  ROOM_LAYOUTS {
+    int id PK
+    string upload_id
+    jsonb layout
+    datetime updated_at
+  }
+  PRODUCTS ||--o{ ORDERS : "appears in items of"
+  PRODUCTS ||--o{ REVIEWS : "is reviewed in"
+  PRODUCTS ||--o{ FEEDBACK : "is voted on in"
+  PRODUCTS ||--o{ EVENTS : "is viewed in"

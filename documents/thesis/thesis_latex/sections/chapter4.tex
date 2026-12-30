@@ -1,0 +1,278 @@
+\chapter{Implementation}\label{ch:impl}
+
+This chapter explains how the design of \chapref{ch:design} was turned into a working system. It covers how the work was organised, the algorithms behind the room analysis and the recommendation, the models and what is known about their training, the security techniques, the external services, the screens and the deployment. We do not print source code. Each algorithm is described by what it does and why.
+
+\section{Project Methodology}\label{sec:methodology}
+
+The work followed the iterative process of \chapref{ch:intro}. The store, the photograph upload and the first image processing came first. The database, ordering and recommendation followed, then the three-dimensional room and the layout editor, and last the functions that complete the store, namely discount codes, favourites, receipts and a stricter payment flow. New behaviour was always written together with automated tests, and the full suites had to pass before a change was accepted. A change to the room analysis was also tried on stored photographs and compared with the previous result before we kept it.
+
+\section{Algorithms}\label{sec:algorithms}
+
+At its core the system is a chain of algorithms that turns one room photograph into a list of furniture that fits and a three-dimensional preview of that furniture in place. The subsections below explain the steps one by one.
+
+\subsection{Room Image Analysis Pipeline}\label{sec:pipeline}
+
+The customer selects the room type, a budget, an optional colour and optionally the width, the length and the ceiling height of the room, and then submits a JPEG, PNG or WEBP photograph of up to 10 MB. The backend first validates the photograph. It checks the content type, the file extension, the file size and whether the image can be decoded, and a file that fails a check is rejected with a message that the customer can act on. A valid photograph is saved, decoded and reduced to at most 1280 pixels in width.
+
+ArUco markers of the 4 by 4 dictionary are then searched for, because a printed marker of known size gives a measured scale~\cite{aruco2014}. The YOLOv8 segmentation model detects the furniture that is already in the room and returns its outline~\cite{ultralytics}. Its detection threshold is 0.20, and boxes smaller than 0.1 percent of the image are ignored. The model knows only the 80 classes of the COCO dataset, which contain no window, door, wall, floor, wardrobe or bookcase, so it cannot be the only source of room elements.
+
+For this reason a SegFormer-B0 network that was trained on the ADE20K dataset labels every pixel of the photograph~\cite{segformer2021,ade20k2017}. The photograph is processed with its longer side at 640 pixels. The labels floor, rug, earth and land define the floor on which furniture may stand, the label window defines windows, door and screen door define doors, wall defines walls, and the labels of furniture such as sofa, wardrobe, bookcase and coffee table define the furniture that is already present. The network also gives the probability of the label it chose for each pixel, and this probability is used as a confidence check.
+
+The labels are accepted under four rules. The whole segmentation is ignored when its average confidence is below 0.40. A window, a door, a wall or a piece of furniture is kept only when its pixels have an average confidence of at least 0.45. The floor is believed only when it covers at least 6 percent of the frame, and small holes inside the floor that are not furniture, such as reflections, are filled. Two corrections are applied to the openings: a narrow, tall window region that reaches the floor is reported as a glass door, and a door region that has no floor below it is dropped. The classical OpenCV detectors of the room analyser are used for an element that the segmentation did not find, or for everything when the segmentation is unavailable.
+
+The floor is reported with its source. It is detected when it comes from the segmentation or from the colour growing of the classical analyser, and it is estimated when neither found a floor and a rectangle at the bottom of the frame stands in for it. An estimated floor is drawn in orange, labelled as estimated and reported as not detected, so that it is never mistaken for a detection. The overlay that is painted on the photograph and the masks that are used for the measurements are the same arrays, and the legend is added in a strip below the photograph and never covers it.
+
+Floor metrology then converts the floor pixels into metres, either from the marker or, without a marker, from an assumed camera height, and the camera pose is estimated from the lines of the room. A depth model can add an occlusion layer. It is optional, and it is used only when its files are already on the disk, because a scan must never wait for a download.
+
+Because a scan takes a few seconds, the browser shows its progress. The browser creates an identifier for each scan and sends it with the photograph. While the server works, the browser asks the progress interface which step is running, and the server answers with the name of the step that the pipeline has reached. The percentage that is shown is the share of steps that have finished, and the bar reaches 100 percent only after the results have been received. The two detection models are loaded when the server starts, so that the first scan is not slower than the following ones.
+
+\figref{fig:overlay}, Detection overlay produced by RoomFit for a sample room photograph, shows the result for a sample photograph: the floor and the free zone in green, the window in yellow and the door and the blocked zone in red. The legend is drawn below the photograph.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth,height=0.50\textheight,keepaspectratio]{shot_detection_overlay.jpg}
+\caption{Detection overlay produced by RoomFit for a sample room photograph}\label{fig:overlay}
+\end{figure}
+
+\subsection{Detection of Empty Floor Spaces}\label{sec:emptyspaces}
+
+Customers rarely have one empty area in a room; there is usually free floor beside the bed, under the window and in a corner. The system therefore finds every empty space rather than only the largest one. The free floor is first represented as a grid of cells marked free or occupied. The algorithm repeatedly finds the largest rectangle that contains only free cells, using the classical largest-rectangle-in-a-histogram method row by row, records it as a space and marks its cells as used. It stops when the remaining rectangles are too small to hold furniture or when the configured maximum of twelve spaces is reached. An L-shaped area therefore becomes two clean rectangles instead of one bounding box that would overlap existing furniture.
+
+Each space receives a stable identifier, Z1 for the largest, Z2 for the next and so on, and is shown to the customer as Empty Space 1, Empty Space 2 and so on. When the room is reconstructed in three dimensions, the free floor is mapped from the photograph into a top-down grid of 5 cm cells in metres and divided in the same way. A cell counts as free only if the photograph shows it and the free-floor mask marks it free, and the area swept by each door is removed first. Floor below the bottom edge of the photograph cannot be seen, so a space there is marked as estimated and shown with a dashed outline.
+
+\subsection{Furniture Recommendation and Fit Checking}\label{sec:recommendation}
+
+The recommendation service ranks the catalogue products of the selected room type. The room photograph and every product image are converted to unit vectors by the CLIP model~\cite{clip2021}, so the cosine similarity of a product $p_i$ to the room $r$ is the dot product given in \eqnref{eq:cosine}.
+
+\begin{equation}
+  s_i^{\mathrm{style}} = \mathbf{r}\cdot\mathbf{p}_i
+  \label{eq:cosine}
+\end{equation}
+
+The similarities of one scan are rescaled to the range from zero to one. They are then blended with three further scores, which are the harmony of the product colour with the colours of the room, the match of the lighting, and the match between the product footprint and the size of the free floor. \eqnref{eq:blend} gives the score of a product, where the weights are $w_{\mathrm{style}}=0.35$, $w_{\mathrm{colour}}=0.30$, $w_{\mathrm{light}}=0.20$ and $w_{\mathrm{space}}=0.15$, and only the scores that could be computed take part in the sum. The term $f_i$ is the learned adjustment from the good and bad votes of earlier customers, weighted by 0.20; one vote moves the ranking only a little.
+
+\begin{equation}
+  S_i = \frac{\sum_{k} w_k\, s_i^{k}}{\sum_{k} w_k} + 0.20\, f_i
+  \label{eq:blend}
+\end{equation}
+
+The budget, the colour and the furniture type that the customer chose are hard filters, so a product that violates one of them is never shown. A product that is hidden or has no stock is also never recommended, and a product whose colour or lighting clashes strongly with the room is dropped. When the customer has entered the size of the room, a product that is wider or longer than the room in both orientations is removed. The result is diversified so that the list does not contain several near-identical products.
+
+Second, every candidate is checked against each empty space separately. The check tries the product at 0 and 90 degrees, and wall pieces such as beds and wardrobes in all four quarter turns, and accepts it only if a position exists that respects the walls, the door swings, the windows and the walking space required in front of beds and storage. Products whose catalogue size is an estimate are checked five percent larger on every axis. The possible results of the check are listed in \tabref{tab:o5_2} (Results of the per-space fit check).
+
+\begin{longtable}{|L{3.16cm}|L{11.64cm}|}
+\caption{Results of the per-space fit check}\label{tab:o5_2}\\ \hline
+\textbf{Result} & \textbf{Meaning} \\ \hline \endfirsthead
+\hline \textbf{Result} & \textbf{Meaning} \\ \hline \endhead
+fits & A valid position exists in the space at 0 or 180 degrees. \\ \hline
+fits\_rotated & A valid position exists only when the product is turned by 90 degrees. \\ \hline
+too\_tall & The product is taller than the ceiling. \\ \hline
+too\_\allowbreak{}large\_\allowbreak{}for\_\allowbreak{}room & The footprint fits the room in neither orientation. \\ \hline
+too\_\allowbreak{}large\_\allowbreak{}for\_\allowbreak{}zone & The footprint fits the space in neither orientation. \\ \hline
+blocked & The area is large enough, but every position violates a wall, door swing, window or walkway rule. \\ \hline
+\end{longtable}
+
+\subsection{Three-Dimensional Room Reconstruction}\label{sec:room3d}
+
+The room is reconstructed with the tour-into-the-picture technique~\cite{tip1997}. It assumes that the far wall faces the camera, so that the depth lines of the room meet at one vanishing point. The customer's width, length and ceiling height fix the true size of the room. The four corners of the far wall are found automatically from the lines in the photograph and can be dragged by the customer when they are wrong. Comparing the far wall in pixels with its real size gives the scale, and together with the focal length of the lens this fixes the position of the camera inside the room.
+
+Every point of each surface, the back wall, the side walls, the floor and the ceiling, is projected back into the photograph and its colour is sampled, which produces one texture per surface at 128 pixels per metre. Parts that the photograph does not show are filled from the colour of the same surface, without copying objects such as windows or pictures. The browser draws the textured room at true scale with Three.js~\cite{threejs}, in metres with the origin at the back-left floor corner. The customer can view the room from outside, from the front, from the side, from above as an orthographic floor plan, and from inside at an eye height of 1.6 m; every view shows the same scene, and only the camera moves.
+
+\subsection{Automatic Arrangement and Interactive Editing}\label{sec:arrange}
+
+The layout service places furniture greedily, one space at a time and the largest seen space first. For each space it tries the anchor pieces of the room type in order, for example a bed, then a wardrobe, then a desk for a bedroom, places the best ranked anchor that has a valid position and then adds its companions, such as two matching nightstands beside a bed or a chair in front of a desk. Every piece is checked against the pieces that are already placed, the walking space, the door swings, the windows and the boundaries of the room and the space. Spaces outside the photograph only receive pieces lower than one metre. The algorithm is deterministic: ties are broken by product identifier, rotation and position, so the same input always produces the same layout. It is a greedy search rather than an optimal packing, and it favours a sensible set over covering the floor.
+
+In the browser one state object holds the room, the openings, the spaces and the placements, and every edit passes through one function that records it for undo and redraws the scene from the state. The customer can select a piece to see its price, size, space and fit, drag it to another position, turn it, replace it with another product of the same type that fits the same spot, or remove it. While a piece is dragged, the browser applies the same rules as the server: a green outline means that the position is valid, and a red outline means that the piece will snap back when released. A piece that no longer fits after an edit keeps a red outline and a warning until it is moved, replaced or removed.
+
+\section{Training Results and Model Evaluation}\label{sec:training}
+
+The vision models of the system were not trained in this project. YOLOv8 is used with the pretrained weights of the Ultralytics distribution, SegFormer-B0 with the weights that were trained by its authors on ADE20K, and CLIP with the pretrained OpenCLIP ViT-B/32 weights. Their published results belong to their own papers~\cite{clip2021,yolo2016,segformer2021} and are not repeated here, and no accuracy figure for them on rooms of this project is claimed.
+
+A ResNet18 classifier~\cite{resnet2016} was fine-tuned to predict the furniture subcategory of a photograph, and the backend contains a service that can load it. The trained weight files are not part of the delivered project folder, so the classification interface answers that it is unavailable. \textbf{Pending:} the training log and the evaluation figures of this classifier (data set size, accuracy and the confusion matrix) are not available in the project files and must be supplied by the team before this section can report training results.
+
+The room detection itself was examined on stored room photographs. The counts that were recorded, and what they do and do not show, are given in \chapref{ch:testing}.
+
+\section{Security Techniques}\label{sec:security_impl}
+
+\tabref{tab:sectech}, Security techniques of the system, lists the security techniques that are implemented and the code that carries them out.
+
+\begin{longtable}{|L{3.36cm}|L{8.46cm}|L{2.53cm}|}
+\caption{Security techniques of the system}\label{tab:sectech}\\ \hline
+\textbf{Threat} & \textbf{Technique} & \textbf{Where} \\ \hline \endfirsthead
+\hline \textbf{Threat} & \textbf{Technique} & \textbf{Where} \\ \hline \endhead
+Unauthorised use of the administration area & Password login that returns a signed token with an eight-hour life; every administration route requires the token. & Admin router and token module. \\ \hline
+Guessing of orders, receipts and tracking pages & Order number and phone number must match; one uniform not-found answer; failed attempts are limited per client. & Order access control. \\ \hline
+Forged or replayed payment results & The Safepay signature is verified with the secret key on the server; a tracker can belong to one order only (unique index); webhooks are signed. & Payments router, orders table. \\ \hline
+Altered prices or discounts & The server reads prices from the database and recomputes the coupon; the browser sends only a code. & Orders and coupons. \\ \hline
+Selling the same unit twice & Product rows are locked in a fixed order inside the order transaction and the stock is checked after the lock. & Orders router. \\ \hline
+Guessing of discount codes & One uniform message for every failure and a limit on failed attempts. & Coupon access control. \\ \hline
+Unsafe uploads & Type, extension, size and decoding checks before any processing. & ImageValidator. \\ \hline
+SQL injection & All queries go through the ORM with bound parameters. & Database layer. \\ \hline
+Leakage of secrets in logs & A logging filter removes payment trackers, signatures and keys. & Log redaction. \\ \hline
+\end{longtable}
+
+\section{External APIs and SDKs}\label{sec:apis}
+
+The system uses a small number of external services and a set of open-source libraries. \tabref{tab:apis}, External services used by the system, lists the external services, the purpose of each, and whether the system can work without it.
+
+\begin{longtable}{|L{2.75cm}|L{7.51cm}|L{4.09cm}|}
+\caption{External services used by the system}\label{tab:apis}\\ \hline
+\textbf{Service} & \textbf{Purpose in the project} & \textbf{Required} \\ \hline \endfirsthead
+\hline \textbf{Service} & \textbf{Purpose in the project} & \textbf{Required} \\ \hline \endhead
+Safepay hosted checkout~\cite{safepay} & Online payment. The server creates a payment for the order total, the customer pays on the Safepay page, and the server verifies the signed result before it marks the order paid. & No; cash on delivery works without it. \\ \hline
+SMTP e-mail server & Order confirmation, status and payment e-mails to the customer. & No; e-mail can be switched off. \\ \hline
+Hugging Face Inference API~\cite{huggingface} & Optional first step of a cloud scene description. & No; skipped without a key, and not used for the reported results. \\ \hline
+Groq API~\cite{groq} & Optional second step of the cloud scene description. & No; skipped without a key. \\ \hline
+Google Gemini API~\cite{gemini} & Optional third step of the cloud scene description. & No; skipped without a key. \\ \hline
+\end{longtable}
+
+The main libraries that run inside the system are FastAPI and Pydantic for the REST interface~\cite{fastapi}, SQLAlchemy and PostgreSQL for persistence~\cite{postgresql,sqlalchemy}, OpenCV for image processing and ArUco detection~\cite{opencv}, Ultralytics YOLOv8 for object detection~\cite{ultralytics}, SegFormer for scene parsing~\cite{segformer2021}, CLIP for image embeddings~\cite{clip2021} and Three.js for the three-dimensional view~\cite{threejs}. All of them are open source and run on the server or in the browser without a paid account.
+
+\section{User Interface}\label{sec:ui}
+
+The interface is a responsive web application written in HTML, CSS and JavaScript modules, without a front-end framework, and the store, the scanner, the three-dimensional room and the checkout all share one look. This section follows a customer through the screens in the order they are met: the store, the cart and checkout, the administration area, and the room scanner with the three-dimensional room. The confirmation, the receipt and the result of the tracking page appear only after an order exists, so they are not shown, for the reason that \chapref{ch:testing} gives.
+
+\subsection{Store Screens}\label{sec:ui_store}
+
+All screenshots of this section were captured from the running application in a desktop browser at 1366 by 850 pixels, against a test database that holds only the catalogue. The names and contact details in them are made up.
+
+The home page in \figref{fig:ui_home} (Home page of the RoomFit store) greets the customer with the slogan of the project and two entry points, one to the room scanner and one to the catalogue. The catalogue in \figref{fig:ui_catalogue} (Product catalogue) lists the products as cards, and the filters of \figref{fig:ui_filter} (Product filters applied to the catalogue) narrow them by room, price, colour, style and material. Opening a product shows the page in \figref{fig:ui_detail} (Product details page) with its images, price, size and description. The product can also be turned around in the three-dimensional viewer of \figref{fig:ui_3d} (Three-dimensional view of a product), and the saved products are collected on the page of \figref{fig:ui_favs} (Favourites page).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-homepage.png}
+\caption{Home page of the RoomFit store}\label{fig:ui_home}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-product-catalogue.png}
+\caption{Product catalogue}\label{fig:ui_catalogue}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-product-filtering.png}
+\caption{Product filters applied to the catalogue}\label{fig:ui_filter}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-product-details.png}
+\caption{Product details page}\label{fig:ui_detail}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-product-3d-view.png}
+\caption{Three-dimensional view of a product}\label{fig:ui_3d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.36\textheight,keepaspectratio]{roomfit-favourites-page.png}
+\caption{Favourites page}\label{fig:ui_favs}
+\end{figure}
+
+\subsection{Cart and Checkout Screens}\label{sec:ui_checkout}
+
+The checkout follows the guest rule of the system, so nobody has to create an account. The screens below were captured up to the confirmation step. The final order button was never pressed, so no order and no payment was created.
+
+The cart opens as a drawer on the right of the page, as \figref{fig:ui_cart} (Cart drawer with two products) shows, and the plus and minus buttons change a quantity and update the total at once. At checkout the customer enters the delivery details in the form of \figref{fig:ui_co_form} (Checkout delivery form), picks the payment method in \figref{fig:ui_co_pay} (Payment method step of the checkout), and reviews everything in \figref{fig:ui_co_confirm} (Order confirmation step of the checkout) before the order is placed. A customer who has ordered can look the order up on the page of \figref{fig:ui_track} (Order tracking page) with the order number and the phone number.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-shopping-cart.png}
+\caption{Cart drawer with two products}\label{fig:ui_cart}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.50\textheight,keepaspectratio]{roomfit-checkout-delivery-form.png}
+\caption{Checkout delivery form}\label{fig:ui_co_form}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.38\textheight,keepaspectratio]{roomfit-checkout-payment-methods.png}
+\caption{Payment method step of the checkout}\label{fig:ui_co_pay}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.48\textheight,keepaspectratio]{roomfit-checkout-order-confirmation-step.png}
+\caption{Order confirmation step of the checkout}\label{fig:ui_co_confirm}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.32\textheight,keepaspectratio]{roomfit-track-order.png}
+\caption{Order tracking page}\label{fig:ui_track}
+\end{figure}
+
+\subsection{Administration Screens}\label{sec:ui_admin}
+
+The administrator signs in with a password on a separate page. For the screenshots the application ran with a test password and the isolated test database, so the lists hold no orders and no reviews, and every product has the stock of the test database, which is zero.
+
+The orders page in \figref{fig:ui_adm_orders} (Orders page of the administration area) shows the number of orders for each status and the revenue, and the administrator confirms, ships and closes orders from it. The catalogue page in \figref{fig:ui_adm_cat} (Catalogue page of the administration area) lists the products with price and stock. The stock can be changed with the plus and minus buttons, and a product can be hidden, deleted or added from the same page.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-admin-dashboard.png}
+\caption{Orders page of the administration area}\label{fig:ui_adm_orders}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.42\textheight,keepaspectratio]{roomfit-admin-catalogue.png}
+\caption{Catalogue page of the administration area}\label{fig:ui_adm_cat}
+\end{figure}
+
+\subsection{Room Scanner and Three-Dimensional Room Screens}\label{sec:ui_scanner}
+
+The room scanner is what sets RoomFit apart from an ordinary furniture store, because it leads the customer from the photograph of a room to the furniture that fits it. The scanner page in \figref{fig:scanner} (Room scanner page) asks for the photograph and the choices of the customer, and a status line says what is still missing before the analysis can start. The photograph is checked in the browser before anything is uploaded. \figref{fig:validpreview} (Preview of a valid room photograph) shows the preview of a usable photograph, and \figref{fig:invalid} (Message for an invalid upload) shows the message for a file that cannot be used.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.55\textheight,keepaspectratio]{shot_scanner_page.png}
+\caption{Room scanner page}\label{fig:scanner}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.55\textheight,keepaspectratio]{shot_valid_preview.png}
+\caption{Preview of a valid room photograph}\label{fig:validpreview}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.55\textheight,keepaspectratio]{shot_invalid_upload.png}
+\caption{Message for an invalid upload}\label{fig:invalid}
+\end{figure}
+
+After the analysis the results page, \figref{fig:results} (Empty spaces and the furniture that fits each space), lists every empty space with its size and the furniture that fits it. Each product shows its dimensions, its price and the reason it fits, with buttons to place it in the three-dimensional room or to put it in the cart. \figref{fig:room3d} (Three-dimensional room with the suggested furniture) shows the room that is built from the photograph with the suggested furniture standing in the empty spaces, and \figref{fig:topview} (Top view of the room with the floor grid) shows the same scene from above as a floor plan.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.50\textheight,keepaspectratio]{shot_results.png}
+\caption{Empty spaces and the furniture that fits each space}\label{fig:results}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.50\textheight,keepaspectratio]{shot_room3d.png}
+\caption{Three-dimensional room with the suggested furniture}\label{fig:room3d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.40\textheight,keepaspectratio]{shot_topview.png}
+\caption{Top view of the room with the floor grid}\label{fig:topview}
+\end{figure}
+
+\section{Deployment}\label{sec:deployment}
+
+The system is deployed as two processes. The backend is started with the Uvicorn server from the backend folder, with the database address and the optional keys supplied through a configuration file or through environment variables. The frontend is a set of static files that can be served by any web server; a small development server is included. On first start the backend creates the tables, loads the detection models and builds or loads the CLIP embeddings of the catalogue, which are then kept in a cache file with a fingerprint of the catalogue so that a different catalogue can never overwrite them.
+
+The deployment that was used for the project was a local development setup, with the backend on port 8000 and the frontend on port 5500. The system was not deployed on a public cloud platform. The configuration for Safepay uses the sandbox addresses, the e-mail settings are optional, and the optional cloud model keys are empty by default.
+

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoomFit — Furniture That Fits Your Space</title>
+    <meta
+      name="description"
+      content="Upload a photo of your room and discover furniture that fits your space. Shop living room, bedroom, dining and outdoor furniture."
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link
+      rel="preload"
+      as="image"
+      href="./assets/images/rooms/hero-living-room.jpg"
+      fetchpriority="high"
+    />
+    <link rel="stylesheet" href="./assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="./assets/css/home.css?v=20" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <img
+          class="hero__img"
+          src="./assets/images/rooms/hero-living-room.jpg"
+          width="1600"
+          height="1200"
+          fetchpriority="high"
+          alt="A bright living room with a leather sofa, armchair and round coffee table"
+        />
+        <div class="hero__scrim" aria-hidden="true"></div>
+        <div class="container hero__inner">
+          <div class="hero__content">
+            <p class="hero__eyebrow">Room-first furniture shopping</p>
+            <h1 id="hero-title" class="hero__title">
+              Find Furniture That Fits Your Space.
+            </h1>
+            <p class="hero__sub">
+              Upload a photo of your room and discover furniture ideas for your
+              interior.
+            </p>
+            <div class="hero__cta">
+              <a href="./pages/scanner.html" class="btn btn--light btn--lg">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"
+                  />
+                  <circle cx="12" cy="12" r="3.2" />
+                </svg>
+                Scan Your Room
+              </a>
+              <a
+                href="./pages/products.html"
+                class="btn btn--ghost-light btn--lg"
+                >Explore Furniture</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHOP BY ROOM -->
+      <section class="rooms" id="rooms" aria-labelledby="rooms-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Shop by room</p>
+              <h2 id="rooms-title">Furniture for every room</h2>
+            </div>
+            <a class="link-arrow" href="./pages/products.html">
+              Shop all furniture
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+          <div class="rooms__grid">
+            <a
+              class="room-card"
+              href="./pages/products.html?category=Living+Room"
+            >
+              <div class="room-card__media">
+                <img
+                  src="./assets/images/rooms/living-room.jpg"
+                  width="900"
+                  height="506"
+                  loading="lazy"
+                  alt="Light living room with a sectional sofa and round coffee table"
+                />
+              </div>
+              <div class="room-card__body">
+                <h3>Living Room</h3>
+                <span>Sofas, coffee tables, TV stands</span>
+              </div>
+            </a>
+            <a class="room-card" href="./pages/products.html?category=Bedroom">
+              <div class="room-card__media">
+                <img
+                  src="./assets/images/rooms/bedroom.jpg"
+                  width="900"
+                  height="600"
+                  loading="lazy"
+                  alt="Bedroom with an upholstered bed, nightstands and a bench"
+                />
+              </div>
+              <div class="room-card__body">
+                <h3>Bedroom</h3>
+                <span>Beds and nightstands</span>
+              </div>
+            </a>
+            <a
+              class="room-card"
+              href="./pages/products.html?category=Dining+Room"
+            >
+              <div class="room-card__media">
+                <img
+                  src="./assets/images/rooms/dining-room.jpg"
+                  width="900"
+                  height="506"
+                  loading="lazy"
+                  alt="Dining room with a table and green velvet chairs"
+                />
+              </div>
+              <div class="room-card__body">
+                <h3>Dining Room</h3>
+                <span>Dining tables, sideboards, bars</span>
+              </div>
+            </a>
+            <a class="room-card" href="./pages/products.html?category=Outdoor">
+              <div class="room-card__media">
+                <img
+                  src="./assets/images/rooms/outdoor.jpg"
+                  width="900"
+                  height="600"
+                  loading="lazy"
+                  alt="Outdoor terrace with lounge chairs beside a pool"
+                />
+              </div>
+              <div class="room-card__body">
+                <h3>Outdoor</h3>
+                <span>Outdoor sofas, chairs, daybeds</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED FURNITURE -->
+      <section class="featured" aria-labelledby="featured-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Featured</p>
+              <h2 id="featured-title">Featured furniture</h2>
+              <p>One piece from each collection in our catalogue.</p>
+            </div>
+            <a class="link-arrow" href="./pages/products.html">
+              View all
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+          <div id="featured-grid" class="product-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SCANNER PROMOTION -->
+      <section class="promo" aria-labelledby="promo-title">
+        <div class="container">
+          <div class="promo__card">
+            <div class="promo__media">
+              <img
+                src="./assets/images/rooms/scanner-promo.jpg"
+                width="1400"
+                height="934"
+                loading="lazy"
+                alt="A bright, open living room with sofas and a fireplace"
+              />
+            </div>
+            <div class="promo__text">
+              <p class="eyebrow">Room scanner</p>
+              <h2 id="promo-title">Your Room. Your Style. Your Furniture.</h2>
+              <p class="promo__lead">
+                Start with a photo of your space and explore furniture ideas
+                tailored to your room.
+              </p>
+              <ol class="promo__steps">
+                <li>
+                  <span>1</span>Upload a JPG or PNG photo of your room (up to 10
+                  MB).
+                </li>
+                <li>
+                  <span>2</span>We find the floor and the open space in your
+                  photo.
+                </li>
+                <li>
+                  <span>3</span>Browse furniture matched to your room and see it
+                  in 3D.
+                </li>
+              </ol>
+              <a href="./pages/scanner.html" class="btn btn--primary btn--lg"
+                >Start Scanning</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="footer-root"></div>
+
+    <script type="module">
+      import {
+        renderNavbar,
+        initNavbar,
+      } from "./assets/js/components/navbar.js?v=5";
+      import { initTheme } from "./assets/js/utils/theme.js";
+      import { renderFooter } from "./assets/js/components/footer.js";
+      import { fetchProducts } from "./assets/js/api/productsApi.js";
+      import {
+        productCard,
+        initCartButtons,
+      } from "./assets/js/components/productCard.js";
+
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar(
+        "home",
+        "root",
+      );
+      document.getElementById("footer-root").innerHTML = renderFooter("root");
+      initNavbar();
+
+      /** One product per furniture type, so the row shows the catalogue's range rather than eight beds. */
+      function oneOfEachType(products, slots = 8) {
+        const seen = new Set();
+        const picked = [];
+        for (const p of products) {
+          const type = p.subcategory || p.category;
+          if (seen.has(type) || Number(p.stock ?? 0) <= 0) continue;
+          seen.add(type);
+          picked.push(p);
+          if (picked.length >= slots) return picked;
+        }
+        return picked;
+      }
+
+      const grid = document.getElementById("featured-grid");
+      grid.innerHTML = Array(8)
+        .fill(
+          `
+      <div class="product-card product-card--skeleton" aria-hidden="true">
+        <div class="skeleton skeleton--img"></div>
+        <div class="product-card__body">
+          <div class="skeleton skeleton--line" style="width:40%"></div>
+          <div class="skeleton skeleton--line" style="width:85%"></div>
+          <div class="skeleton skeleton--line" style="width:30%"></div>
+        </div>
+      </div>`,
+        )
+        .join("");
+
+      const products = await fetchProducts();
+      const featured = oneOfEachType(products);
+      if (featured.length) {
+        grid.innerHTML = featured
+          .map((p) => productCard(p, { depth: "root", reveal: false }))
+          .join("");
+        initCartButtons(grid);
+      } else {
+        grid.innerHTML = `<p class="empty-state">Our catalogue could not be loaded right now.
+        <a href="./pages/products.html">Try the shop</a> or check back shortly.</p>`;
+      }
+    </script>
+  </body>
+</html>

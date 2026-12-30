@@ -1,0 +1,229 @@
+.products-layout {
+  padding-top: 2.5rem;
+  padding-bottom: 5rem;
+}
+.products-layout__inner {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.filters-sidebar {
+  position: sticky;
+  top: calc(var(--header-h, var(--nav-h)) + 1.25rem);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  max-height: calc(100vh - var(--header-h, var(--nav-h)) - 2.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.filters-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.filters-header h3 {
+  font-size: 1rem;
+}
+.filters-clear {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+}
+.filters-clear:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.filter-group {
+  margin-bottom: 1.6rem;
+}
+.filter-group:last-child {
+  margin-bottom: 0;
+}
+.filter-group h4 {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+}
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.filter-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.35rem 0.4rem;
+  border-radius: var(--radius-sm);
+}
+.filter-check:hover {
+  background: var(--bg);
+}
+.filter-check input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.filter-count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+.filter-note {
+  font-size: 0.76rem;
+  color: var(--text-3);
+  margin-top: 0.5rem;
+  line-height: 1.4;
+}
+.price-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+}
+.price-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+}
+.price-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+}
+.price-range-vals {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  margin-top: 0.6rem;
+}
+
+.sort-select {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Colour swatches */
+.color-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  transition: box-shadow var(--transition-fast);
+}
+.color-dot:hover {
+  box-shadow: 0 0 0 1px var(--text-2);
+}
+.color-dot.active {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.products-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.result-count {
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.filter-toggle-btn {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.filter-toggle-btn:hover {
+  border-color: var(--text);
+}
+
+/* Cards entering the grid fade in once; no lift or glow. */
+.products-main .product-card:not(.product-card--skeleton) {
+  animation: cardFadeIn 0.4s ease backwards;
+}
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .products-layout__inner {
+    grid-template-columns: 1fr;
+  }
+  .filter-toggle-btn {
+    display: inline-flex;
+  }
+  .filters-sidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    z-index: 600;
+    overflow-y: auto;
+    max-height: none;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    box-shadow: var(--shadow-xl);
+  }
+  .filters-sidebar.open {
+    display: block;
+  }
+}

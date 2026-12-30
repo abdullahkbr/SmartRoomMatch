@@ -1,0 +1,727 @@
+{
+ "generated_at": "2026-10-13T22:30:49+00:00",
+ "sources": [
+  {
+   "source": "Amazon Berkeley Objects",
+   "source_home": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+   "creator": "Amazon.com",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "3D model by Amazon.com, from the Amazon Berkeley Objects dataset, licensed under CC BY 4.0. Modified: textures resized and re-encoded.",
+   "dataset_credit": "Dataset built by Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora (Amazon.com), Jasmine Collins and Jitendra Malik (UC Berkeley).",
+   "changes": "Textures downscaled to at most 2048px and re-encoded (JPEG/PNG); product names shortened; geometry unchanged.",
+   "models": [
+    {
+     "name": "4-Door Wardrobe With Mirrors",
+     "abo_id": "B07JGPKZYT",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B07JGPKZYT.glb"
+    },
+    {
+     "name": "Acacia Wood King Platform Bed",
+     "abo_id": "B07HSL882C",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B07HSL882C.glb"
+    },
+    {
+     "name": "Acacia Wood Sideboard",
+     "abo_id": "B07HSLVMP2",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07HSLVMP2.glb"
+    },
+    {
+     "name": "Beech And Rattan Dining Armchair",
+     "abo_id": "B0857JM2NC",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B0857JM2NC.glb"
+    },
+    {
+     "name": "Brown Rattan Outdoor Sectional Set",
+     "abo_id": "B07ZSZ4FYF",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B07ZSZ4FYF.glb"
+    },
+    {
+     "name": "Channel-Back Counter Stool",
+     "abo_id": "B08568HG2X",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B08568HG2X.glb"
+    },
+    {
+     "name": "Channel-Back Dining Chair",
+     "abo_id": "B07QJ1YNWH",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B07QJ1YNWH.glb"
+    },
+    {
+     "name": "Channel-Back Faux Leather Dining Chair",
+     "abo_id": "B08568HG2M",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B08568HG2M.glb"
+    },
+    {
+     "name": "Channel-Tufted Accent Chair With Wood Arms",
+     "abo_id": "B082QDSXMN",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B082QDSXMN.glb"
+    },
+    {
+     "name": "Channel-Tufted Leather Lounge Chair",
+     "abo_id": "B082QD61D9",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B082QD61D9.glb"
+    },
+    {
+     "name": "Channel-Tufted Velvet King Bed",
+     "abo_id": "B075QDGZX9",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B075QDGZX9.glb"
+    },
+    {
+     "name": "Channel-Tufted Velvet Queen Bed",
+     "abo_id": "B075QDGZX7",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B075QDGZX7.glb"
+    },
+    {
+     "name": "Charcoal Accent Chair With Ottoman",
+     "abo_id": "B07V4CQGKZ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07V4CQGKZ.glb"
+    },
+    {
+     "name": "Crescent Upholstered Accent Chair",
+     "abo_id": "B082QCDT5R",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/R/B082QCDT5R.glb"
+    },
+    {
+     "name": "Curved Channel-Back Dining Chair",
+     "abo_id": "B07QFRSC83",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B07QFRSC83.glb"
+    },
+    {
+     "name": "Curved Faux Leather Tub Chair",
+     "abo_id": "B07DB92L77",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B07DB92L77.glb"
+    },
+    {
+     "name": "Curved Upholstered Swivel Chair",
+     "abo_id": "B075Z8769G",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/G/B075Z8769G.glb"
+    },
+    {
+     "name": "Curved Wood King Bed",
+     "abo_id": "B07B4W5TZF",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B07B4W5TZF.glb"
+    },
+    {
+     "name": "Curved-Back Accent Chair With Ottoman",
+     "abo_id": "B07V3CJGQY",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B07V3CJGQY.glb"
+    },
+    {
+     "name": "Curved-Back Leather Sofa",
+     "abo_id": "B082QD9LQM",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B082QD9LQM.glb"
+    },
+    {
+     "name": "Curved-Back Upholstered Dining Chair",
+     "abo_id": "B07QBQCG77",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B07QBQCG77.glb"
+    },
+    {
+     "name": "Curved-Back Upholstered Sofa",
+     "abo_id": "B082QCY5RF",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B082QCY5RF.glb"
+    },
+    {
+     "name": "Drop-Leaf Wood Dining Table",
+     "abo_id": "B07B82PXCW",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B07B82PXCW.glb"
+    },
+    {
+     "name": "Executive Desk With Five Drawers",
+     "abo_id": "B075Z8KXG7",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B075Z8KXG7.glb"
+    },
+    {
+     "name": "Extendable Solid Wood Dining Table",
+     "abo_id": "B07K7SJWCH",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B07K7SJWCH.glb"
+    },
+    {
+     "name": "Five-Door Mirrored Wardrobe",
+     "abo_id": "B07H8PS4FZ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07H8PS4FZ.glb"
+    },
+    {
+     "name": "Four-Drawer Reclaimed-Look Desk",
+     "abo_id": "B07TKY3L6X",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B07TKY3L6X.glb"
+    },
+    {
+     "name": "Geometric Carved Wood Nightstand",
+     "abo_id": "B07B4ZPH19",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B07B4ZPH19.glb"
+    },
+    {
+     "name": "Geometric Metal-Frame Bookcase",
+     "abo_id": "B07QTS7BWK",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/K/B07QTS7BWK.glb"
+    },
+    {
+     "name": "Hairpin Console Table",
+     "abo_id": "B07QJJXBV8",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07QJJXBV8.glb"
+    },
+    {
+     "name": "Hairpin-Leg Dining Table",
+     "abo_id": "B075YPTG8S",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B075YPTG8S.glb"
+    },
+    {
+     "name": "Hairpin-Leg Writing Desk",
+     "abo_id": "B075Z6YS29",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B075Z6YS29.glb"
+    },
+    {
+     "name": "Herringbone Media Console",
+     "abo_id": "B07QB8DQ45",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07QB8DQ45.glb"
+    },
+    {
+     "name": "Herringbone-Door Media Cabinet",
+     "abo_id": "B07QJLYCBS",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B07QJLYCBS.glb"
+    },
+    {
+     "name": "High-Back Leather Swivel Bar Stool",
+     "abo_id": "B07TXPXJTB",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/B/B07TXPXJTB.glb"
+    },
+    {
+     "name": "High-Gloss Three-Drawer Dressing Table",
+     "abo_id": "B079ZB4V97",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B079ZB4V97.glb"
+    },
+    {
+     "name": "Hourglass Marble-Top Nightstand",
+     "abo_id": "B074KKMQHB",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/B/B074KKMQHB.glb"
+    },
+    {
+     "name": "L-Shaped Corner Sofa",
+     "abo_id": "B07K8V2JRF",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B07K8V2JRF.glb"
+    },
+    {
+     "name": "L-Shaped Sectional Sofa",
+     "abo_id": "B07B4D48XJ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/J/B07B4D48XJ.glb"
+    },
+    {
+     "name": "Leather L-Shaped Sectional",
+     "abo_id": "B07BW8PZ2P",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/P/B07BW8PZ2P.glb"
+    },
+    {
+     "name": "Leather Ottoman With Tapered Legs",
+     "abo_id": "B07P6JTZYS",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B07P6JTZYS.glb"
+    },
+    {
+     "name": "Leather Sofa With Square Legs",
+     "abo_id": "B082QDZLRC",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B082QDZLRC.glb"
+    },
+    {
+     "name": "Leather U-Shaped Sectional",
+     "abo_id": "B07BWK59H7",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B07BWK59H7.glb"
+    },
+    {
+     "name": "Low Upholstered Sofa",
+     "abo_id": "B07JW7MBZX",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B07JW7MBZX.glb"
+    },
+    {
+     "name": "Low-Back Chaise Sectional",
+     "abo_id": "B07B4MHRGP",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/P/B07B4MHRGP.glb"
+    },
+    {
+     "name": "Low-Back L-Shaped Sectional Sofa",
+     "abo_id": "B07BW8MJR2",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07BW8MJR2.glb"
+    },
+    {
+     "name": "Low-Back U-Shaped Sectional",
+     "abo_id": "B07B4M2B98",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07B4M2B98.glb"
+    },
+    {
+     "name": "Marble And Brass Two-Tier Side Table",
+     "abo_id": "B07B7J8FV9",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B07B7J8FV9.glb"
+    },
+    {
+     "name": "Marble-Look Magazine Side Table",
+     "abo_id": "B07QC85ZKD",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/D/B07QC85ZKD.glb"
+    },
+    {
+     "name": "Marble-Top Geometric Side Table",
+     "abo_id": "B07B7GB7BZ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07B7GB7BZ.glb"
+    },
+    {
+     "name": "Metal-Frame Coffee Table With Sling",
+     "abo_id": "B07HSMMGF3",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B07HSMMGF3.glb"
+    },
+    {
+     "name": "Mid-Century 6-Drawer Dresser",
+     "abo_id": "B075YZ16V7",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B075YZ16V7.glb"
+    },
+    {
+     "name": "Mid-Century Bar Cabinet",
+     "abo_id": "B07B78G1BW",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B07B78G1BW.glb"
+    },
+    {
+     "name": "Mid-Century Channel-Backed Sofa",
+     "abo_id": "B07QJXW4VD",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/D/B07QJXW4VD.glb"
+    },
+    {
+     "name": "Mid-Century Leather Chaise Sectional",
+     "abo_id": "B07QJYGDZ9",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B07QJYGDZ9.glb"
+    },
+    {
+     "name": "Mid-Century Louvered Dresser",
+     "abo_id": "B0725Z23G4",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B0725Z23G4.glb"
+    },
+    {
+     "name": "Mid-Century Low-Back Dining Chair",
+     "abo_id": "B075YMXWZM",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B075YMXWZM.glb"
+    },
+    {
+     "name": "Mid-Century Walnut King Platform Bed",
+     "abo_id": "B07B4VXWTY",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B07B4VXWTY.glb"
+    },
+    {
+     "name": "Mid-Century Walnut Media Console",
+     "abo_id": "B07QF9QCYS",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B07QF9QCYS.glb"
+    },
+    {
+     "name": "Mid-Century Walnut Nightstand",
+     "abo_id": "B07B4W2FFY",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B07B4W2FFY.glb"
+    },
+    {
+     "name": "Mid-Century Walnut Writing Desk",
+     "abo_id": "B07B7DL32P",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/P/B07B7DL32P.glb"
+    },
+    {
+     "name": "Mid-Century Wood Dining Table",
+     "abo_id": "B07B86VTX4",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B07B86VTX4.glb"
+    },
+    {
+     "name": "Mid-Century Wood Full Bed",
+     "abo_id": "B07B4W31C3",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B07B4W31C3.glb"
+    },
+    {
+     "name": "Mid-Century Wood Sideboard",
+     "abo_id": "B07B79WSKT",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B07B79WSKT.glb"
+    },
+    {
+     "name": "Mid-Century Writing Desk With Drawer",
+     "abo_id": "B07GF5DCK2",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07GF5DCK2.glb"
+    },
+    {
+     "name": "Modern Wood King Bed",
+     "abo_id": "B07B4VXZZX",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B07B4VXZZX.glb"
+    },
+    {
+     "name": "Open Metal-Frame Bookcase",
+     "abo_id": "B07QTB45S5",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07QTB45S5.glb"
+    },
+    {
+     "name": "Open-Back Swivel Accent Chair",
+     "abo_id": "B07QFP4PR2",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07QFP4PR2.glb"
+    },
+    {
+     "name": "Open-Back Swivel Bar Stool",
+     "abo_id": "B07TTHJJKQ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Q/B07TTHJJKQ.glb"
+    },
+    {
+     "name": "Open-Back Swivel Counter Stool",
+     "abo_id": "B07TYTR8J5",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07TYTR8J5.glb"
+    },
+    {
+     "name": "Outdoor L-Shaped Lounge Set",
+     "abo_id": "B07ZTPL42H",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B07ZTPL42H.glb"
+    },
+    {
+     "name": "Oval Coffee Table With Shelf",
+     "abo_id": "B07KW7WSJ2",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07KW7WSJ2.glb"
+    },
+    {
+     "name": "Raised Platform Queen Bed",
+     "abo_id": "B07B4YC7LD",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/D/B07B4YC7LD.glb"
+    },
+    {
+     "name": "Rattan Outdoor Sectional Set With Ottoman",
+     "abo_id": "B07ZT3QBG3",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B07ZT3QBG3.glb"
+    },
+    {
+     "name": "Round Ash Dining Table",
+     "abo_id": "B0853Q3Z93",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B0853Q3Z93.glb"
+    },
+    {
+     "name": "Round Black Oak Side Table",
+     "abo_id": "B072ZKPK7J",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/J/B072ZKPK7J.glb"
+    },
+    {
+     "name": "Round Cross-Leg Dining Table",
+     "abo_id": "B07B82WF6G",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/G/B07B82WF6G.glb"
+    },
+    {
+     "name": "Round Glass And Gold Coffee Table",
+     "abo_id": "B074KLRCPW",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B074KLRCPW.glb"
+    },
+    {
+     "name": "Round Marble And Steel Side Table",
+     "abo_id": "B072ZMSBQT",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B072ZMSBQT.glb"
+    },
+    {
+     "name": "Round Metal Tray Side Table",
+     "abo_id": "B07B7J5XSQ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Q/B07B7J5XSQ.glb"
+    },
+    {
+     "name": "Round Parquet-Top Dining Table",
+     "abo_id": "B07B78LZQC",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B07B78LZQC.glb"
+    },
+    {
+     "name": "Round Tray-Top Coffee Table",
+     "abo_id": "B07QD9BBRW",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B07QD9BBRW.glb"
+    },
+    {
+     "name": "Round Tufted Velvet Ottoman",
+     "abo_id": "B07B4DB65T",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B07B4DB65T.glb"
+    },
+    {
+     "name": "Round Wood Coffee Table",
+     "abo_id": "B07GDSF3MR",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/R/B07GDSF3MR.glb"
+    },
+    {
+     "name": "Six-Drawer Chest Of Drawers",
+     "abo_id": "B07GFSJ68G",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/G/B07GFSJ68G.glb"
+    },
+    {
+     "name": "Slatted-Back Dining Armchair",
+     "abo_id": "B08554L385",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B08554L385.glb"
+    },
+    {
+     "name": "Sliding Door Wardrobe",
+     "abo_id": "B07JGY5LPJ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/J/B07JGY5LPJ.glb"
+    },
+    {
+     "name": "Sliding Two-Door Wardrobe",
+     "abo_id": "B07GFS1VB6",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B07GFS1VB6.glb"
+    },
+    {
+     "name": "Solid Wood Dining Bench",
+     "abo_id": "B07B7BX336",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B07B7BX336.glb"
+    },
+    {
+     "name": "Square Solid Wood Coffee Table",
+     "abo_id": "B07VB3QWF6",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B07VB3QWF6.glb"
+    },
+    {
+     "name": "Steel Outdoor Coffee Table",
+     "abo_id": "B082VSYX39",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B082VSYX39.glb"
+    },
+    {
+     "name": "Steel Outdoor Dining Chair",
+     "abo_id": "B082VFZD5K",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/K/B082VFZD5K.glb"
+    },
+    {
+     "name": "Steel Outdoor Dining Table",
+     "abo_id": "B082VSXML3",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B082VSXML3.glb"
+    },
+    {
+     "name": "Steel Outdoor Swivel Chair",
+     "abo_id": "B082VFS7ZW",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B082VFS7ZW.glb"
+    },
+    {
+     "name": "Steel Outdoor Three-Seater Sofa",
+     "abo_id": "B082VGM164",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B082VGM164.glb"
+    },
+    {
+     "name": "Tall Metal-Frame Bookcase",
+     "abo_id": "B07HSGCNVB",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/B/B07HSGCNVB.glb"
+    },
+    {
+     "name": "Tall Walnut And White Media Console",
+     "abo_id": "B07QF9ZFQZ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07QF9ZFQZ.glb"
+    },
+    {
+     "name": "Tall Wood Bedroom Chest",
+     "abo_id": "B07B4W2MFM",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B07B4W2MFM.glb"
+    },
+    {
+     "name": "Three-Drawer Dresser Chest",
+     "abo_id": "B07B4VXZZC",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B07B4VXZZC.glb"
+    },
+    {
+     "name": "Three-Drawer Oak-Effect Chest",
+     "abo_id": "B07H8K1FDM",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B07H8K1FDM.glb"
+    },
+    {
+     "name": "Three-Seater Upholstered Sofa",
+     "abo_id": "B07DBDWXM8",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07DBDWXM8.glb"
+    },
+    {
+     "name": "Three-Tier Marble And Steel Side Table",
+     "abo_id": "B072ZLMBH7",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B072ZLMBH7.glb"
+    },
+    {
+     "name": "Top-Grain Leather Loveseat",
+     "abo_id": "B07P8ST791",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/1/B07P8ST791.glb"
+    },
+    {
+     "name": "Top-Grain Leather Ottoman",
+     "abo_id": "B07P6JWDG5",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07P6JWDG5.glb"
+    },
+    {
+     "name": "Tufted Leather Executive Chair",
+     "abo_id": "B075Z6S8FF",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B075Z6S8FF.glb"
+    },
+    {
+     "name": "Tufted Loveseat With Tapered Legs",
+     "abo_id": "B07P6JVMJL",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/L/B07P6JVMJL.glb"
+    },
+    {
+     "name": "Tufted Upholstered King Bed",
+     "abo_id": "B07B4SCPG5",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07B4SCPG5.glb"
+    },
+    {
+     "name": "Tufted Upholstered Queen Bed",
+     "abo_id": "B07B4Z7MNV",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/V/B07B4Z7MNV.glb"
+    },
+    {
+     "name": "Tufted Velvet Bench-Seat Sofa",
+     "abo_id": "B075X4N3FM",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B075X4N3FM.glb"
+    },
+    {
+     "name": "Tufted Velvet Club Chair",
+     "abo_id": "B075X4J15G",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/G/B075X4J15G.glb"
+    },
+    {
+     "name": "Tufted Velvet Loveseat",
+     "abo_id": "B075X33T32",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B075X33T32.glb"
+    },
+    {
+     "name": "Tufted Velvet Sectional Sofa",
+     "abo_id": "B075X5446R",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/R/B075X5446R.glb"
+    },
+    {
+     "name": "Tufted Velvet Sofa With Gold Legs",
+     "abo_id": "B082VLTCM4",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B082VLTCM4.glb"
+    },
+    {
+     "name": "Two-Door Two-Drawer Wardrobe",
+     "abo_id": "B07GFRKNR1",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/1/B07GFRKNR1.glb"
+    },
+    {
+     "name": "Two-Drawer Lacquer Coffee Table",
+     "abo_id": "B072ZN4NDS",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B072ZN4NDS.glb"
+    },
+    {
+     "name": "Two-Drawer Navy Nightstand",
+     "abo_id": "B07B4SBZJJ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/J/B07B4SBZJJ.glb"
+    },
+    {
+     "name": "U-Shaped Sectional Sofa",
+     "abo_id": "B07BWMQQ3W",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/W/B07BWMQQ3W.glb"
+    },
+    {
+     "name": "Upholstered Armchair With Tapered Legs",
+     "abo_id": "B07BW8PWGV",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/V/B07BW8PWGV.glb"
+    },
+    {
+     "name": "Upholstered Bench",
+     "abo_id": "B07QGWLB66",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B07QGWLB66.glb"
+    },
+    {
+     "name": "Upholstered Bench With Gold Frame",
+     "abo_id": "B075QDV39B",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/B/B075QDV39B.glb"
+    },
+    {
+     "name": "Upholstered Cube Pouf",
+     "abo_id": "B075X4J118",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B075X4J118.glb"
+    },
+    {
+     "name": "Upholstered Lounge Chaise",
+     "abo_id": "B07B4G5RBN",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B07B4G5RBN.glb"
+    },
+    {
+     "name": "Upholstered Queen Bed With Storage Drawers",
+     "abo_id": "B075QDXWB4",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B075QDXWB4.glb"
+    },
+    {
+     "name": "Upholstered Swivel Barrel Chair",
+     "abo_id": "B07J2VY555",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07J2VY555.glb"
+    },
+    {
+     "name": "Upholstered Swivel Office Chair",
+     "abo_id": "B082BL45ZV",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/V/B082BL45ZV.glb"
+    },
+    {
+     "name": "Velvet Accent Chair With Brass Arms",
+     "abo_id": "B075X4JB1L",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/L/B075X4JB1L.glb"
+    },
+    {
+     "name": "Velvet Office Chair With Wood Arms",
+     "abo_id": "B082DMQ8L4",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B082DMQ8L4.glb"
+    },
+    {
+     "name": "Velvet Storage Bench",
+     "abo_id": "B073GCWSTH",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B073GCWSTH.glb"
+    },
+    {
+     "name": "Velvet Swivel Office Chair",
+     "abo_id": "B082BL8QJM",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B082BL8QJM.glb"
+    },
+    {
+     "name": "Walnut And White Media Cabinet",
+     "abo_id": "B07QF9Y234",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B07QF9Y234.glb"
+    },
+    {
+     "name": "Walnut-Effect Dining Table",
+     "abo_id": "B07RT5JN33",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B07RT5JN33.glb"
+    },
+    {
+     "name": "White And Oak Nightstand",
+     "abo_id": "B07QD6TXWS",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B07QD6TXWS.glb"
+    },
+    {
+     "name": "White And Oak Sideboard",
+     "abo_id": "B0154WJZH2",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B0154WJZH2.glb"
+    },
+    {
+     "name": "White And Walnut Coffee Table",
+     "abo_id": "B07QC861L7",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/7/B07QC861L7.glb"
+    },
+    {
+     "name": "White Desk With Hutch",
+     "abo_id": "B07QD9BLP3",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B07QD9BLP3.glb"
+    },
+    {
+     "name": "Wide Wood Dresser",
+     "abo_id": "B07B4Z2WDQ",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Q/B07B4Z2WDQ.glb"
+    },
+    {
+     "name": "Wingback Dining Chair",
+     "abo_id": "B084W24C7S",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B084W24C7S.glb"
+    },
+    {
+     "name": "Wingback Upholstered Dining Chair",
+     "abo_id": "B075YP38DX",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B075YP38DX.glb"
+    },
+    {
+     "name": "Wood Bar Cabinet With Gold Inlay",
+     "abo_id": "B07B77VXN8",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07B77VXN8.glb"
+    },
+    {
+     "name": "Wood Office Desk",
+     "abo_id": "B075Z96KQL",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/L/B075Z96KQL.glb"
+    },
+    {
+     "name": "Wood-Base Upholstered Swivel Chair",
+     "abo_id": "B0853VNSCC",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B0853VNSCC.glb"
+    },
+    {
+     "name": "Wood-Frame Swivel Desk Chair",
+     "abo_id": "B07B7HFYKH",
+     "source_url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B07B7HFYKH.glb"
+    }
+   ]
+  }
+ ]
+}

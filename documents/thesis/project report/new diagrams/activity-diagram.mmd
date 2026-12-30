@@ -1,0 +1,14 @@
+flowchart TD
+  Start([Start]) --> Open[Open Room Scanner]
+  Open --> Select[Select Photo, Room and Budget]
+  Select --> Valid{Photo Valid?}
+  Valid -- No --> Error[Display Validation Error] --> End([End])
+  Valid -- Yes --> Process[Validate and Process Image]
+  Process --> Success{Processing Successful?}
+  Success -- No --> Failed[Display Failed State] --> End
+  Success -- Yes --> Analyze[Detect Floor, Objects and Empty Zones]
+  Analyze --> Recommend[Rank Furniture and Check Fit]
+  Recommend --> View3D[Build 3D Room and Edit Furniture]
+  View3D --> Add{Add to Cart?}
+  Add -- Yes --> Cart[Update Cart and Checkout]
+  Add -- No --> Browse[Continue Browsing]

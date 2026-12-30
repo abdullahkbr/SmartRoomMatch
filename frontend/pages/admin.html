@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Not a customer-facing page: keep it out of search results. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/checkout.css?v=4" />
+    <link rel="stylesheet" href="../assets/css/admin.css?v=4" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <section class="container" style="padding: 2rem 0 4rem">
+      <div data-back-mount></div>
+      <div id="admin-root"></div>
+    </section>
+
+    <div id="footer-root"></div>
+
+    <script type="module">
+      import {
+        renderNavbar,
+        initNavbar,
+      } from "../assets/js/components/navbar.js?v=5";
+      import { initTheme } from "../assets/js/utils/theme.js";
+      import { renderFooter } from "../assets/js/components/footer.js";
+      import { initAdminPage } from "../assets/js/pages/adminPage.js?v=8";
+
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar(
+        "",
+        "pages",
+      );
+      document.getElementById("footer-root").innerHTML = renderFooter("pages");
+      initNavbar();
+      initAdminPage();
+    </script>
+  </body>
+</html>

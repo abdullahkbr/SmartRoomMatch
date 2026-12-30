@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment — RoomFit</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=38" />
+    <link rel="stylesheet" href="../assets/css/checkout.css?v=4" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <section class="page-hero">
+      <div class="container">
+        <p class="page-hero__breadcrumb">
+          <a href="../index.html">Home</a> / Payment
+        </p>
+        <h1>Payment</h1>
+      </div>
+    </section>
+
+    <section class="container" style="padding: 2rem 0 4rem">
+      <div id="result-root"></div>
+    </section>
+
+    <div id="footer-root"></div>
+
+    <script type="module">
+      import {
+        renderNavbar,
+        initNavbar,
+      } from "../assets/js/components/navbar.js?v=5";
+      import { initTheme } from "../assets/js/utils/theme.js";
+      import { renderFooter } from "../assets/js/components/footer.js";
+      import { ROUTES } from "../config.js";
+
+      initTheme();
+      document.getElementById("navbar-root").innerHTML = renderNavbar(
+        "",
+        "pages",
+      );
+      document.getElementById("footer-root").innerHTML = renderFooter("pages");
+      initNavbar();
+
+      import {
+        fetchSafepayStatus,
+        recallOrderPhone,
+        rememberOrderPhone,
+      } from "../assets/js/api/ordersApi.js?v=7";
+      import {
+        NEUTRAL,
+        orderRef,
+        shouldRetry,
+        trackingUrl,
+        viewFor,
+      } from "../assets/js/utils/paymentResult.js";
+
+      const params = new URLSearchParams(location.search);
+      const hint = params.get("status") || "";
+      const order = orderRef(params.get("order"));
+      const root = document.getElementById("result-root");
+      const RETRY_MS = 3000;
+      const FORWARD_MS = 3000;
+
+      function show(view, orderNumber, busy = false) {
+        root.innerHTML = `
+          <div class="checkout-done">
+            ${
+              view.tick
+                ? `<div class="checkout-done__tick">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                   stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>`
+                : ""
+            }
+            <h2 data-title></h2>
+            <p data-text role="status"></p>
+            <div class="checkout-nav" data-actions></div>
+          </div>`;
+        root.querySelector("[data-title]").textContent = orderNumber
+          ? `${view.title} — order #${orderNumber}`
+          : view.title;
+        root.querySelector("[data-text]").textContent = view.text;
+        const actions = root.querySelector("[data-actions]");
+        const link = (href, label, cls) => {
+          const a = document.createElement("a");
+          a.href = href;
+          a.textContent = label;
+          a.className = `btn ${cls}`;
+          actions.appendChild(a);
+        };
+        if (busy) return;
+        link("./products.html", "Keep shopping", "btn--outline");
+        if (orderNumber) link(`./receipt.html?order=${encodeURIComponent(orderNumber)}`, "View receipt", "btn--outline");
+        if (view.actions.includes("pay") && orderNumber)
+          link(ROUTES.safepayPayPage(orderNumber), "Pay now", "btn--primary");
+        else
+          link(
+            orderNumber && view.key === "success"
+              ? `./track-order.html?order=${encodeURIComponent(orderNumber)}`
+              : "./track-order.html",
+            "Track your order",
+            "btn--primary",
+          );
+      }
+
+      function askPhone(problem = "") {
+        root.innerHTML = `
+          <div class="checkout-done">
+            <h2>Check payment for order #${order}</h2>
+            <p>Enter the phone number you used at checkout so we can check this order's payment.</p>
+            ${problem ? `<p class="pay-msg is-error" role="alert" data-problem></p>` : ""}
+            <div class="track-search">
+              <input id="result-phone" type="tel" placeholder="Phone number (e.g. 03XXXXXXXXX)" />
+              <button type="button" class="btn btn--primary" data-go>Check</button>
+            </div>
+          </div>`;
+        if (problem) root.querySelector("[data-problem]").textContent = problem;
+        const input = root.querySelector("#result-phone");
+        const go = () => verify(input.value.trim());
+        root.querySelector("[data-go]").addEventListener("click", go);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") go();
+        });
+        input.focus();
+      }
+
+      async function verify(phone, attempt = 0) {
+        if (attempt === 0)
+          show(
+            {
+              title: "Checking your payment",
+              tick: false,
+              text: "Checking with the store…",
+              actions: [],
+            },
+            order,
+            true,
+          );
+        let data = null;
+        try {
+          data = await fetchSafepayStatus(order, phone);
+        } catch (err) {
+          if (err?.status === 404 || err?.status === 400) {
+            askPhone(err.message);
+            return;
+          }
+          if (err?.status === 429) {
+            show(NEUTRAL, order);
+            return;
+          }
+          show(NEUTRAL, order);
+          return;
+        }
+        rememberOrderPhone(order, phone);
+        const view = viewFor(data, order, hint);
+        if (shouldRetry(view, hint, attempt)) {
+          // Just back from Safepay: the confirmation can be a moment behind.
+          setTimeout(() => verify(phone, attempt + 1), RETRY_MS);
+          show(view, order);
+          return;
+        }
+        show(view, order);
+        // A payment the backend has verified takes the customer on to the
+        // tracking page of that order. Nothing else does.
+        const next = trackingUrl(view, order);
+        if (next) {
+          const note = document.createElement("p");
+          note.setAttribute("role", "status");
+          note.textContent = "Taking you to your order…";
+          root.querySelector(".checkout-done").appendChild(note);
+          setTimeout(() => location.replace(next), FORWARD_MS);
+        }
+      }
+
+      if (order === null) {
+        show(NEUTRAL, null);
+      } else {
+        const phone = recallOrderPhone(order);
+        if (phone) verify(phone);
+        else askPhone();
+      }
+    </script>
+  </body>
+</html>

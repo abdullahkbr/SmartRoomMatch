@@ -1,0 +1,9 @@
+flowchart LR
+  Room[Scanned Room] --> P51[5.1 Validate and Embed Room]
+  P51 --> P52[5.2 Retrieve Catalogue and CLIP Scores]
+  Catalog[(Product Catalogue)] --> P52
+  P52 --> P53[5.3 Filter by Room, Budget and Colour]
+  P53 --> P54[5.4 Check Dimensions and Empty Zones]
+  Zones[(Room Zones and Dimensions)] --> P54
+  P54 --> P55[5.5 Rank and Return Fit-Checked Products]
+  P55 --> Result[Fit-Checked Recommendations]

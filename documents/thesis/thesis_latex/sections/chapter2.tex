@@ -1,0 +1,274 @@
+\chapter{Requirement Analysis}\label{ch:req}
+
+This chapter lists what the system has to do. It describes the users and the use cases, explains how the requirements were found, and then gives the functional and non-functional requirements and the external interfaces. The chapter ends with the status of every requirement in the delivered system.
+
+\section{User Classes and Characteristics}\label{sec:userclasses}
+
+The system has two classes of users, which are described in \tabref{tab:userclasses} (User classes of the system). The use case tables of this chapter use the word user for the customer.
+
+\begin{longtable}{|L{1.39cm}|L{6.17cm}|L{6.79cm}|}
+\caption{User classes of the system}\label{tab:userclasses}\\ \hline
+\textbf{User class} & \textbf{Characteristics} & \textbf{Main interactions} \\ \hline \endfirsthead
+\hline \textbf{User class} & \textbf{Characteristics} & \textbf{Main interactions} \\ \hline \endhead
+Customer (guest) & A person who wants to buy furniture for a room. The customer needs no account, uses a desktop or mobile browser, and needs no technical knowledge. & Browses and filters the catalogue, uploads a room photograph, reviews recommendations, arranges furniture in the three-dimensional room, orders, pays, tracks orders and reads receipts. \\ \hline
+Administrator & A member of the store staff who knows the catalogue and the orders. The administrator signs in with a password. & Manages products and stock, handles orders and payments, moderates reviews and reads the sales statistics. \\ \hline
+\end{longtable}
+
+Two external services take part in some use cases as secondary actors. The Safepay payment service handles the online payment, and an SMTP mail server delivers the order e-mails.
+
+\section{Use Case Diagram}\label{sec:usecase}
+
+The use case diagram in \figref{fig:usecase} (Use case diagram of RoomFit) shows the customer and the administrator, the two external services, and the use cases of the implemented system. Uploading a room photograph includes the validation and the analysis of the photograph, and getting recommendations includes the analysis. Placing an order includes the sending of the order e-mail, and the discount code and the online payment with Safepay extend the placing of an order, because they are optional and Cash on Delivery is the basic flow. Every administrator use case includes the authentication of the administrator. The customer does not sign in, because the system supports guest checkout only. The use cases are grouped into catalogue, room scanner, ordering and administration.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.86\textheight,keepaspectratio]{fig_use_case.png}
+\caption{Use case diagram of RoomFit}\label{fig:usecase}
+\end{figure}
+\section{Requirement Identification Technique}\label{sec:mockup}
+
+The requirements were found with use case modelling~\cite{uml2005}, which describes the system from the point of view of the user. We took the use cases from the problem statement and from a study of the retail systems in \chapref{ch:intro}~\cite{ikea,wayfair,houzz}. The requirements specification and the design description were written in the second iteration, and the supervisor reviewed the requirements in the demonstration of each iteration. The requirements that changed during the implementation are listed at the end of this chapter.
+
+\section{Functional Requirements}\label{sec:fr}
+
+The functional requirements are derived from the use cases. The twelve requirements, FR-01 to FR-12, are listed in \tabref{tab:frlist} (Functional requirements of the system) with the use case each one comes from. The last two columns give the requirement with its business rule and its priority.
+
+\begin{longtable}{|L{1.05cm}|L{3.1cm}|L{2.3cm}|L{6.9cm}|L{1.0cm}|}
+\caption{Functional requirements of the system}\label{tab:frlist}\\ \hline
+\textbf{ID} & \textbf{Name} & \textbf{Source} & \textbf{Requirement and business rule} & \textbf{Prio.} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Name} & \textbf{Source} & \textbf{Requirement and business rule} & \textbf{Prio.} \\ \hline \endhead
+FR-01 & Product catalogue management & UC-01 & Users browse the catalogue and open the full details of a product. Only available products are shown. & High \\ \hline
+FR-02 & Room image upload & UC-04 & Users upload a room photograph, which is validated before analysis. Only supported formats are accepted, and damaged files are rejected. & High \\ \hline
+FR-03 & Hybrid room analysis and furniture recommendation & UC-05 & The system detects the markers and the furniture, labels the floor, walls, windows and doors, measures the free floor, and ranks the catalogue with CLIP embeddings while it checks the fit in each empty space. Recommendations are made only after a successful analysis. & High \\ \hline
+FR-04 & Product search & UC-02 & Users search by name or category, and partial keywords are matched. & High \\ \hline
+FR-05 & Product filtering & UC-03 & Users filter by category, material, style, colour and price, and several filters can be combined. & High \\ \hline
+FR-06 & Shopping cart management & UC-06, UC-07 & Users add and remove products and change quantities, and the totals are recalculated after every change. & High \\ \hline
+FR-07 & Favourites management & UC-08 & Users save and remove favourite products, and a product cannot be saved twice. & Medium \\ \hline
+FR-08 & Order tracking & UC-09 & Users follow the status of an order, and the latest status is always shown. & Medium \\ \hline
+FR-09 & Checkout & UC-10 & Users review the cart and enter the delivery details, which are validated before the next step. & High \\ \hline
+FR-10 & Order placement & UC-11 & An order is created only after the checkout data is valid, and it is then prepared for payment. & High \\ \hline
+FR-11 & Payment processing & UC-13 & Payment is by cash on delivery or through Safepay. The payment status changes only after the server has verified the signed result. & High \\ \hline
+FR-12 & Receipt generation & UC-14 & The receipt shows the items, the discount, the total and the payment, and an e-mail is sent when e-mail is configured. It is shown only for a matching order number and phone number. & Medium \\ \hline
+\end{longtable}
+
+\section{Detailed Use Cases}\label{sec:detaileduc}
+
+Fifteen use cases, UC-01 to UC-15, were identified. \tabref{tab:uclist} (Use cases of the system) summarises all of them. Three use cases carry most of the value of the project, which are the upload of the room photograph, the recommendation and the payment, and they are specified in full in \tabref{tab:o3_4} (Use case specification of Upload Room Image), \tabref{tab:o3_5} (Use case specification of Get AI Recommendations) and \tabref{tab:o3_13} (Use case specification of Make Payment). Each full specification gives the objective, the actor, the preconditions, the trigger, the postconditions and the normal and alternative flows.
+
+\begin{longtable}{|L{1.15cm}|L{3.2cm}|L{5.2cm}|L{4.8cm}|}
+\caption{Use cases of the system}\label{tab:uclist}\\ \hline
+\textbf{ID} & \textbf{Use case} & \textbf{Trigger and main flow} & \textbf{Alternative flow} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Use case} & \textbf{Trigger and main flow} & \textbf{Alternative flow} \\ \hline \endhead
+UC-01 & View product & The user selects a product, and the system shows its images, price, dimensions, material, style, colour and availability. & The product does not exist, and the user returns to the catalogue with a message. \\ \hline
+UC-02 & Search product & The user types a keyword, and the system validates it and shows the matching products. & No product matches, and the message No products found is shown. \\ \hline
+UC-03 & Filter products & The user sets the filters, and the system shows the products that satisfy all of them. & No product matches, and the user is asked to change the filters. \\ \hline
+UC-04 & Upload room image & Specified in full below. & \\ \hline
+UC-05 & Get AI recommendations & Specified in full below. & \\ \hline
+UC-06 & Add to cart & The user adds a product, and the system checks the stock and updates the cart total. & The requested quantity exceeds the stock, and the quantity is limited. \\ \hline
+UC-07 & Remove from cart & The user removes a product, and the system updates the cart and the total. & The cart becomes empty, and a message is shown. \\ \hline
+UC-08 & Manage favourites & The user saves or removes a product, and the list is updated in the browser. & The product is already saved, and no duplicate is added. \\ \hline
+UC-09 & Track order & The user enters the order number and the phone number, and the system shows the status, the payment and the items. & The order is not found or the phone does not match, and the same message is shown in both cases. \\ \hline
+UC-10 & Checkout & The user reviews the cart and enters the delivery details, and the system validates them. & A field is invalid, and the system marks it and stays on the step. \\ \hline
+UC-11 & Place order & The user confirms, and the server prices the order, checks the stock and stores the order. & The stock is not enough, and the order is refused with the reason. \\ \hline
+UC-12 & Apply discount & The user enters a code, and the server validates it and returns the discounted total. & The code is invalid or expired, and the message Invalid coupon code is shown. \\ \hline
+UC-13 & Make payment & Specified in full below. & \\ \hline
+UC-14 & Generate receipt & The user opens the receipt with the order number and the phone number, and the system builds it from the stored order. & The order is not found, and the uniform not-found answer is given. \\ \hline
+UC-15 & Provide feedback & The user writes a review or votes on a recommendation, and the system stores it without an account. & The text is empty or too long, and the system rejects it. \\ \hline
+\end{longtable}
+
+\subsection{UC-04: Upload Room Image}
+
+Allows the user to upload an image of a room for AI-based analysis and furniture recommendation. \tabref{tab:o3_4}, Use case specification of Upload Room Image, gives the complete specification.
+
+\begin{longtable}{|L{3.30cm}|L{11.40cm}|}
+\caption{Use case specification of Upload Room Image}\label{tab:o3_4}\\ \hline
+\textbf{Use Case ID} & UC-04 \\ \hline
+\textbf{Use Case Name} & Upload Room Image \\ \hline
+\textbf{Primary Actor} & User \\ \hline
+\textbf{Description} & Allows the user to upload an image of a room for AI-based analysis and furniture recommendation. \\ \hline
+\textbf{Preconditions} & The user is on the room analysis page. \\ \hline
+\textbf{Trigger} & The user selects an image and clicks the Upload button. \\ \hline
+\textbf{Postconditions} & The image is uploaded successfully and is ready for analysis. \\ \hline
+\textbf{Normal Flow} & 1. The user opens the Room Analysis page. \newline{} 2. The user selects a room image. \newline{} 3. The system validates the image format and size. \newline{} 4. The image is uploaded successfully. \newline{} 5. The uploaded image is forwarded for AI processing. \\ \hline
+\textbf{Alternative Flow} & A1. Invalid Image \newline{} The uploaded image format is not supported or the file is corrupted. \newline{} The system displays an error message. \newline{} The user uploads another image. \\ \hline
+\end{longtable}
+
+\subsection{UC-05: Get AI Recommendations}
+
+Generates personalised furniture recommendations after analysing the uploaded room image. \tabref{tab:o3_5}, Use case specification of Get AI Recommendations, gives the complete specification.
+
+\begin{longtable}{|L{3.30cm}|L{11.40cm}|}
+\caption{Use case specification of Get AI Recommendations}\label{tab:o3_5}\\ \hline
+\textbf{Use Case ID} & UC-05 \\ \hline
+\textbf{Use Case Name} & Get AI Recommendations \\ \hline
+\textbf{Primary Actor} & User \\ \hline
+\textbf{Description} & Generates personalised furniture recommendations after analysing the uploaded room image. \\ \hline
+\textbf{Preconditions} & A valid room image has been uploaded successfully. \\ \hline
+\textbf{Trigger} & The room image is submitted for analysis. \\ \hline
+\textbf{Postconditions} & Personalised furniture recommendations are displayed. \\ \hline
+\textbf{Normal Flow} & 1. The system validates and decodes the uploaded photograph. \newline{} 2. ArUco markers are detected for spatial reference. \newline{} 3. YOLOv8 detects the furniture that is already in the room. \newline{} 4. SegFormer labels the floor, the walls, the windows, the doors and the furniture, and the room analyser combines these labels with OpenCV analysis. \newline{} 5. The system measures the free floor and divides it into empty spaces. \newline{} 6. The recommendation engine ranks the catalogue with CLIP embeddings, applies the filters and the stock, and checks the fit in each empty space. \newline{} 7. The recommended furniture products are displayed. \\ \hline
+\textbf{Alternative Flow} & A1. A Model Is Unavailable \newline{} The system falls back to the classical OpenCV detection where possible; if the analysis fails, an error message is displayed and the customer may try again. \newline{} A2. No Product Fits \newline{} The system displays the reason, for example that the products are out of stock, too large for the room or outside the budget. \\ \hline
+\end{longtable}
+
+\subsection{UC-13: Make Payment}
+
+Allows the customer to pay by cash on delivery or online through the Safepay payment service. \tabref{tab:o3_13}, Use case specification of Make Payment, gives the complete specification.
+
+\begin{longtable}{|L{3.30cm}|L{11.40cm}|}
+\caption{Use case specification of Make Payment}\label{tab:o3_13}\\ \hline
+\textbf{Use Case ID} & UC-13 \\ \hline
+\textbf{Use Case Name} & Make Payment \\ \hline
+\textbf{Primary Actor} & User \\ \hline
+\textbf{Description} & Allows the customer to pay by cash on delivery or online through the Safepay payment service. \\ \hline
+\textbf{Preconditions} & Order has been created successfully. \\ \hline
+\textbf{Trigger} & User selects Pay Now. \\ \hline
+\textbf{Postconditions} & Payment status is updated. \\ \hline
+\textbf{Normal Flow} & 1. The customer selects Cash on Delivery or Safepay. \newline{} 2. The system creates the order and, for Safepay, a payment for the order total. \newline{} 3. For Safepay, the customer is redirected to the Safepay checkout page and pays. \newline{} 4. Safepay returns a signed result, and the server verifies the signature. \newline{} 5. The order is marked paid. A cash on delivery order stays unpaid until delivery. \\ \hline
+\textbf{Alternative Flow} & A1. Payment Fails or Is Cancelled \newline{} The order remains unpaid and the customer may try again. An unpaid Safepay order that is still pending after 30 minutes expires and its stock is returned. \\ \hline
+\end{longtable}
+
+\section{System Sequence Diagram (Analysis Level)}\label{sec:ssd}
+
+At the analysis level the system is a single box, and the system sequence diagram shows only the events that the customer sends to it. \tabref{tab:ssdevents}, System events of the main scenario, lists these events in the order of the main scenario, from the room photograph to the order, together with the response of the system. The detailed interaction between the components of the system for the first part of this scenario is shown in \figref{fig:sequence} (Sequence diagram of a room analysis) in \chapref{ch:design}.
+
+\begin{longtable}{|L{1.44cm}|L{5.05cm}|L{7.86cm}|}
+\caption{System events of the main scenario}\label{tab:ssdevents}\\ \hline
+\textbf{Order} & \textbf{Event sent by the customer} & \textbf{Response of the system} \\ \hline \endfirsthead
+\hline \textbf{Order} & \textbf{Event sent by the customer} & \textbf{Response of the system} \\ \hline \endhead
+1 & chooseRoomPhoto(photo, roomType, budget, colour, roomSize) & Photograph accepted or rejected with a reason, and progress of the analysis. \\ \hline
+2 & viewResults() & Empty spaces and recommended furniture that fits each space, with the detected room elements. \\ \hline
+3 & openRoom3D(roomSize) & Three-dimensional room with the suggested furniture. \\ \hline
+4 & addToCart(product, quantity) & Updated cart with the total. \\ \hline
+5 & applyDiscount(code) & Discounted total, or the message Invalid coupon code. \\ \hline
+6 & placeOrder(details, paymentMethod) & Order confirmation, or the Safepay payment page for online payment. \\ \hline
+7 & trackOrder(orderNumber, phone) & Order status, payment status and items. \\ \hline
+8 & openReceipt(orderNumber, phone) & Receipt of the order. \\ \hline
+\end{longtable}
+
+\section{Non-Functional Requirements}\label{sec:nfr}
+
+The non-functional requirements define the quality attributes of the system. They are measurable and verifiable, and they are grouped into reliability, usability, performance and security requirements.
+
+\subsection{Reliability}\label{sec:reliability}
+
+The reliability requirements in \tabref{tab:reliability} (Reliability requirements) describe how the system behaves when a component is missing or fails.
+
+\begin{longtable}{|L{1.36cm}|L{8.42cm}|L{4.57cm}|}
+\caption{Reliability requirements}\label{tab:reliability}\\ \hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endhead
+REL-1 & The room analysis shall complete when an optional model or service is unavailable, by using the classical detectors or by skipping the optional step. & A missing model must not stop a customer from shopping. \\ \hline
+REL-2 & A product shall never be sold when its stock is zero, and two customers shall not be able to buy the last unit together. & Stock is locked and checked inside the order transaction. \\ \hline
+REL-3 & Stock that was reserved for an unpaid online order shall be returned when the order expires or is cancelled. & Prevents stock from being held by abandoned payments. \\ \hline
+REL-4 & A payment that arrives after an order was cancelled or expired shall be recorded as requiring a refund and shall not mark the order paid. & Keeps the order and payment records consistent. \\ \hline
+REL-5 & A failure to send an e-mail shall not undo an order. & The order is the fact; the e-mail is a courtesy. \\ \hline
+\end{longtable}
+
+\subsection{Usability}\label{sec:usability}
+
+The usability requirements in \tabref{tab:o3_28} (Usability requirements) describe how easily users can learn and operate the system.
+
+\begin{longtable}{|L{1.33cm}|L{7.69cm}|L{5.33cm}|}
+\caption{Usability requirements}\label{tab:o3_28}\\ \hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endhead
+USE-1 & The system shall allow users to search for furniture products using keywords from any page containing the navigation bar. & Enables users to locate furniture products quickly without navigating through multiple pages or categories. \\ \hline
+USE-2 & The system shall allow users to filter furniture products by category, material, style, colour, and price range using no more than five user interactions. & Reduces browsing effort and helps users efficiently locate products that match their preferences. \\ \hline
+USE-3 & The system shall display personalised furniture recommendations within 15 seconds after a valid room image has been uploaded successfully. & Provides users with timely recommendations while allowing sufficient time for image preprocessing, object detection, room analysis, and recommendation generation. \\ \hline
+USE-4 & The system shall display clear and meaningful validation messages whenever users upload an invalid room image, enter incomplete shipping information, or provide invalid payment information. & Helps users identify and correct input errors efficiently, reducing failed operations. \\ \hline
+USE-7 & The system shall provide a responsive user interface that automatically adapts to desktop, tablet, and mobile devices without loss of functionality. & Ensures a consistent and accessible user experience across different screen sizes and devices. \\ \hline
+USE-10 & The system shall present room analysis results together with personalised furniture recommendations in an understandable format, including the detected room characteristics used to generate the recommendations. & Improves transparency by helping users understand how the recommendation engine selected the suggested furniture products. \\ \hline
+\end{longtable}
+
+\subsection{Performance}\label{sec:performance}
+
+The performance requirements in \tabref{tab:o3_29} (Performance requirements) specify the expected response times and the capacity of the system under normal operating conditions. The measured processing times are reported in \chapref{ch:testing}.
+
+\begin{longtable}{|L{1.33cm}|L{6.94cm}|L{6.08cm}|}
+\caption{Performance requirements}\label{tab:o3_29}\\ \hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endhead
+PER-1 & The system shall load 95\% of webpages within 4 seconds over a stable internet connection of 20 Mbps or higher. & Ensures users can browse products and navigate the application without noticeable delays. \\ \hline
+PER-2 & The system shall return product search results within 3 seconds for normal search queries. & Fast search response improves product discovery and enhances the overall shopping experience. \\ \hline
+PER-4 & The backend API shall process standard client requests and return responses within 2 seconds under normal operating conditions, excluding external AI and payment service processing times. & Provides a responsive interaction between the frontend and backend while recognizing that external services may introduce additional latency. \\ \hline
+PER-5 & The system shall upload and validate a room image of up to 10 MB within 5 seconds. & Ensures that the image upload process remains efficient before room analysis begins. \\ \hline
+PER-6 & The system shall complete image preprocessing, object detection, marker detection, and room analysis within 15 seconds after a valid room image has been uploaded. & The room analysis pipeline consists of OpenCV image preprocessing, YOLOv8 object detection, ArUco Marker Detection, scene segmentation and room analysis. The specified response time provides a balance between processing accuracy and user experience. \\ \hline
+PER-7 & The system shall generate personalised furniture recommendations within 5 seconds after successful completion of the room analysis process. & Ensure that users receive recommendation results promptly after the room has been analysed. \\ \hline
+PER-9 & The system shall create an order record and update the order status within 10 seconds after receiving successful payment confirmation from the Safepay payment service. & Ensure timely order processing while accounting for payment verification through the external payment service. \\ \hline
+PER-10 & The system shall support a minimum of 100 concurrent users during normal operation without significant degradation in response time or system functionality. & Ensures that the platform remains stable and responsive during academic demonstrations, testing, and moderate user activity. \\ \hline
+\end{longtable}
+
+\subsection{Security}\label{sec:security}
+
+The security requirements in \tabref{tab:security} (Security requirements) protect the orders, the payments and the administration area.
+
+\begin{longtable}{|L{1.36cm}|L{8.76cm}|L{4.23cm}|}
+\caption{Security requirements}\label{tab:security}\\ \hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endfirsthead
+\hline \textbf{ID} & \textbf{Requirement} & \textbf{Rationale} \\ \hline \endhead
+SEC-1 & The administration area shall be reachable only with the administrator password, and a session shall expire after eight hours. & Protects products, orders and customer data. \\ \hline
+SEC-2 & An order, its tracking page and its receipt shall be shown only for a matching order number and phone number, with one uniform not-found answer and a limit on failed attempts. & Prevents guessing of other customers' orders. \\ \hline
+SEC-3 & The server shall verify the signature of every online payment result and shall never trust an amount sent by the browser. & Prevents forged payments and altered prices. \\ \hline
+SEC-4 & Discount codes shall be validated on the server, and failed attempts shall be limited. & Prevents guessing of codes. \\ \hline
+SEC-5 & Uploaded files shall be limited in type and size and shall be decoded before use. & Prevents unsupported or damaged files from reaching the analysis. \\ \hline
+SEC-6 & Payment secrets and tracker values shall not be written to the log. & Keeps credentials out of log files. \\ \hline
+\end{longtable}
+
+\section{External Interface Requirements}\label{sec:interfaces}
+
+This section describes the interfaces between the system and its users, its software environment, its hardware and its communication links.
+
+\subsection{User Interface Requirements}\label{sec:uireq}
+
+The user interface shall be a responsive web interface that works at screen widths from a phone to a desktop display. It shall show the progress of a room analysis in steps, shall label estimated sizes and an estimated floor as estimates, and shall give a reason when no product can be recommended. The main screens are shown in \chapref{ch:impl}.
+
+\subsection{Software Interfaces}\label{sec:swif}
+
+The system uses PostgreSQL through SQLAlchemy and psycopg2, the Safepay hosted checkout through its HTTPS interface, an SMTP server for e-mail, and the model files of YOLOv8, SegFormer and CLIP, which are loaded from the local disk after they have been downloaded once. The optional cloud language models are reached through their provider interfaces only when a key is configured.
+
+\subsection{Hardware Interfaces}\label{sec:hwif}
+
+The system needs no special hardware. The customer needs a device with a browser and a camera or an image file. The server needs a computer with enough memory for the vision models; the system was tested on a computer with a CPU only.
+
+\subsection{Communications Interfaces}\label{sec:comif}
+
+The browser and the server communicate over HTTP with JSON bodies, with the photograph sent as a multipart form. The server contacts Safepay and the SMTP server over the internet and receives the payment return and the payment notification from Safepay at fixed addresses.
+
+\section{Requirement Changes and Implementation Status}\label{sec:changes}
+
+During the implementation iterations several decisions of the Software Requirements Specification and the Software Design Description were revised. \tabref{tab:changes}, Changes made to the specification during implementation, lists the changes between the specification and the implemented system, and \tabref{tab:status} (Implementation status of the requirements) gives the implementation status of every requirement at the end of the project.
+
+\begin{longtable}{|L{1.49cm}|L{3.82cm}|L{9.03cm}|}
+\caption{Changes made to the specification during implementation}\label{tab:changes}\\ \hline
+\textbf{Topic} & \textbf{Specification} & \textbf{Implemented system} \\ \hline \endfirsthead
+\hline \textbf{Topic} & \textbf{Specification} & \textbf{Implemented system} \\ \hline \endhead
+Database & MongoDB Atlas document database. & PostgreSQL relational database accessed through SQLAlchemy. The order items are stored as JSONB inside the order. \\ \hline
+Recommendation & Compatibility score from the detected room style and colours. & CLIP similarity combined with colour, lighting and size scores, customer feedback, hard filters, stock and a fit check in every empty space. \\ \hline
+AI room analysis & Gemini Vision API only. & Local pipeline of OpenCV, ArUco, YOLOv8, SegFormer and CLIP. Hugging Face, Groq and Gemini are optional and off by default. \\ \hline
+Users & Registered user with cart, favourites and orders. & Guest checkout without accounts. Orders are identified by order number and phone number. Cart and favourites are kept in the browser. \\ \hline
+Image upload & JPG, JPEG or PNG images of up to 5 MB. & JPEG, PNG and WEBP images of up to 10 MB that can be decoded. \\ \hline
+Catalogue & Material, colour, dimensions, stock and style. & 293 products with dimensions, colour, stock and a three-dimensional model; material and style where recorded. \\ \hline
+Payment & Payment through the EasyPaisa gateway. & Cash on delivery and the Safepay hosted checkout with signed result verification. \\ \hline
+Additional components & Not specified. & Photograph-based three-dimensional room, automatic layout, discount codes, receipts, reviews, recommendation votes and an administration area. \\ \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.52cm}|L{1.90cm}|L{8.94cm}|}
+\caption{Implementation status of the requirements}\label{tab:status}\\ \hline
+\textbf{Requirement} & \textbf{Status} & \textbf{Remarks} \\ \hline \endfirsthead
+\hline \textbf{Requirement} & \textbf{Status} & \textbf{Remarks} \\ \hline \endhead
+FR-01 Product Catalogue Management & Implemented & 293 products with product details, stock and three-dimensional models; administrators add, edit and hide products. \\ \hline
+FR-02 Room Image Upload & Implemented & Drag and drop upload with validation of type, size and integrity. \\ \hline
+FR-03 Hybrid Room Analysis and Furniture Recommendation & Implemented & Local pipeline of OpenCV, ArUco, YOLOv8, SegFormer and CLIP. The cloud scene description is optional and was not used. \\ \hline
+FR-04 Product Search & Implemented & Live search over name, category, subcategory, style, material and colour. \\ \hline
+FR-05 Product Filtering & Implemented & Room, price, colour, style, material and sorting. \\ \hline
+FR-06 Shopping Cart Management & Implemented & Cart with quantities limited by the stock, kept in the browser. \\ \hline
+FR-07 Favourites Management & Implemented & Favourites list kept in the browser, up to 100 products. \\ \hline
+FR-08 Order Tracking & Implemented & Order number and phone number; application status, not carrier tracking. \\ \hline
+FR-09 Checkout & Implemented & Guest checkout in steps with validation. \\ \hline
+FR-10 Order Placement & Implemented & The server prices the order, checks and deducts the stock and stores the order. \\ \hline
+FR-11 Payment Processing & Implemented (sandbox) & Cash on delivery and Safepay. The Safepay flow was verified with its sandbox configuration and with a simulated gateway in the tests; no real payment was made. \\ \hline
+FR-12 Receipt Generation & Implemented & Receipt page built from the stored order, and a confirmation e-mail when e-mail is configured. \\ \hline
+UC-12 Apply Discount & Implemented & Percentage and fixed coupons stored in the database; codes are created by the store staff in the database and have no administration screen. \\ \hline
+UC-15 Provide Feedback & Implemented & Anonymous product reviews and recommendation votes. \\ \hline
+\end{longtable}
+

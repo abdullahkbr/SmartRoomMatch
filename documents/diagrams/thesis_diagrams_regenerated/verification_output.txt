@@ -1,0 +1,161 @@
+== Diagram 2: class diagram
+  ok   app/services/image_validator.py: class ImageValidator
+  ok     ImageValidator._settings attribute
+  ok     ImageValidator.validate() method
+  ok   app/services/aruco_detector.py: class ArucoDetector
+  ok     ArucoDetector._dictionary attribute
+  ok     ArucoDetector._parameters attribute
+  ok     ArucoDetector._detector attribute
+  ok     ArucoDetector.detect() method
+  ok   app/services/object_detector.py: class ObjectDetector
+  ok     ObjectDetector._model_name attribute
+  ok     ObjectDetector._model attribute
+  ok     ObjectDetector.detect() method
+  ok     ObjectDetector.detect_objects() method
+  ok     ObjectDetector.is_available() method
+  ok   app/cv/scene_parse.py: class SceneParser
+  ok     SceneParser._model attribute
+  ok     SceneParser._processor attribute
+  ok     SceneParser._id2label attribute
+  ok     SceneParser.parse() method
+  ok     SceneParser.parse_scored() method
+  ok     SceneParser.standable_mask() method
+  ok     SceneParser.contact_mask() method
+  ok     SceneParser.wall_spans() method
+  ok     SceneParser.summary() method
+  ok   app/services/room_analyser.py: class RoomAnalyser
+  ok     RoomAnalyser._max_zones attribute
+  ok     RoomAnalyser.analyse() method
+  ok   app/services/room_analyser.py: class RoomRegions
+  ok     RoomRegions.floor attribute
+  ok     RoomRegions.walls attribute
+  ok     RoomRegions.windows attribute
+  ok     RoomRegions.doors attribute
+  ok     RoomRegions.placeable_spaces attribute
+  ok     RoomRegions.blocked_zones attribute
+  ok     RoomRegions.floor_source attribute
+  ok     RoomRegions.furniture attribute
+  ok     RoomRegions.summary() method
+  ok   app/services/room_analyser.py: class RegionBox
+  ok     RegionBox.x attribute
+  ok     RegionBox.y attribute
+  ok     RegionBox.w attribute
+  ok     RegionBox.h attribute
+  ok     RegionBox.id attribute
+  ok     RegionBox.method attribute
+  ok     RegionBox.label attribute
+  ok     RegionBox.source attribute
+  ok     RegionBox.to_dict() method
+  ok     RegionBox.area() method
+  ok     RegionBox.center() method
+  ok   app/services/recommendation_service.py: class RecommendationService
+  ok     RecommendationService._clip attribute
+  ok     RecommendationService._product_ids attribute
+  ok     RecommendationService._embeddings attribute
+  ok     RecommendationService.remember_room() method
+  ok     RecommendationService.room_vector() method
+  ok     RecommendationService.similarity_for_room() method
+  ok     RecommendationService.ensure_catalog_embeddings() method
+  ok     RecommendationService.recommend() method
+  ok   app/services/clip_service.py: class ClipService
+  ok     ClipService._model attribute
+  ok     ClipService._preprocess attribute
+  ok     ClipService._device attribute
+  ok     ClipService.embed_image() method
+  ok     ClipService.embed_images() method
+  ok     ClipService.is_available() method
+  ok   app/services/layout_service.py: class LayoutService
+  ok     LayoutService.arrange() method
+  ok     LayoutService.arrange_groups() method
+  ok     LayoutService.check_fit() method
+  ok     LayoutService.recommend_for_zones() method
+  ok   app/services/room_3d_service.py: class Room3DService
+  ok     Room3DService._upload_dir attribute
+  ok     Room3DService._processed_dir attribute
+  ok     Room3DService.suggest_corners() method
+  ok     Room3DService.build() method
+  ok   app/cv/depth.py: class DepthEstimator
+  ok     DepthEstimator._model attribute
+  ok     DepthEstimator._transform attribute
+  ok     DepthEstimator.disparity() method
+  ok   app/services/scene_cache.py: class SceneCache
+  ok     SceneCache._entries attribute
+  ok     SceneCache.put() method
+  ok     SceneCache.get() method
+  ok   app/services/image_processor.py: class ImageProcessor
+  ok     ImageProcessor._validator attribute
+  ok     ImageProcessor._aruco_detector attribute
+  ok     ImageProcessor._object_detector attribute
+  ok     ImageProcessor._room_analyser attribute
+  ok     ImageProcessor._scene_parser attribute
+  ok     ImageProcessor._depth_estimator attribute
+  ok     ImageProcessor._recommendation_service attribute
+  ok     ImageProcessor._scenes attribute
+  ok     ImageProcessor.process() method
+  ok     ImageProcessor.preload_models() method
+  ok     ImageProcessor.refresh_occlusion() method
+  ok   ImageProcessor.__init__ receives validator (aggregation)
+  ok   ImageProcessor.__init__ receives aruco_detector (aggregation)
+  ok   ImageProcessor.__init__ receives recommendation_service (aggregation)
+  ok   ImageProcessor creates ObjectDetector( itself (composition)
+  ok   ImageProcessor creates RoomAnalyser( itself (composition)
+  ok   ImageProcessor creates scene_parse.SceneParser( itself (composition)
+  ok   ImageProcessor creates depth_cv.DepthEstimator( itself (composition)
+  ok   ImageProcessor creates SceneCache( itself (composition)
+  ok   RecommendationService receives clip_service (aggregation)
+  ok   RecommendationService queries Product and Feedback (dependency)
+  ok   RoomRegions holds RegionBox lists (floor, walls, ...)
+== Diagram 2/8: SQLAlchemy models and generalization
+  ok   tables in metadata == ['coupons', 'events', 'feedback', 'orders', 'products', 'reviews', 'room_layouts'] (found ['coupons', 'events', 'feedback', 'orders', 'products', 'reviews', 'room_layouts'])
+  ok   products: 21 columns (found 21)
+  ok   orders: 14 columns (found 14)
+  ok   coupons: 6 columns (found 6)
+  ok   reviews: 8 columns (found 8)
+  ok   feedback: 6 columns (found 6)
+  ok   events: 7 columns (found 7)
+  ok   room_layouts: 4 columns (found 4)
+  ok   no FOREIGN KEY constraint in any table (ERD uses logical references)
+  ok   all seven entity classes extend Base
+  ok   orders has discount_code and discount_amount
+  ok   orders has unique index uq_orders_safepay_reference
+  ok   coupons.code is unique
+  ok   room_layouts.upload_id is unique
+  DDL compiled offline for coupons, events, feedback, orders, products, reviews, room_layouts ( 2595 characters )
+== Diagram 1/3/4/10: routes used in the diagrams exist
+  ok   route POST /api/upload
+  ok   route GET /api/upload/progress/{progress_id}
+  ok   route POST /api/orders
+  ok   route POST /api/coupons/preview
+  ok   route POST /api/payment/safepay/{order_id}/start
+  ok   route GET /api/orders/track
+  ok   route POST /api/orders/{order_id}/receipt
+  ok   route POST /api/admin/login
+  ok   route POST /api/feedback
+  ok   route POST /api/products/{product_id}/reviews
+  ok   route POST /api/room3d
+  ok   route POST /api/layout/auto
+  ok   route GET /api/products
+== Order and payment state facts in the source (diagram removed from the thesis)
+  ok   order TRANSITIONS match the source
+  ok   Safepay payment states awaiting, rejected, refund_required and closed order states exist
+  ok   payment_status is set to awaiting on start and rejected on failure
+  ok   order_expiry moves unpaid pending orders to expired
+== Diagram 6: package dependencies
+  ok   drawn backend dependencies == imports found (extra drawn [], missing [])
+== Diagram 7: technologies named
+  ok   requirements.txt lists fastapi
+  ok   requirements.txt lists uvicorn
+  ok   requirements.txt lists sqlalchemy
+  ok   requirements.txt lists psycopg2
+  ok   requirements.txt lists opencv
+  ok   requirements.txt lists ultralytics
+  ok   requirements.txt lists transformers
+  ok   requirements.txt lists torch
+  ok   requirements.txt lists open_clip
+  ok   requirements.txt lists numpy
+  ok   frontend imports three (Three.js)
+  ok   frontend has model3dViewer.js (model-viewer element)
+
+RESULT: ALL CHECKS PASSED
+classes drawn: 29 problems: 0
+RESULT: ALL CHECKS PASSED
